@@ -7,12 +7,13 @@ import {
   qt, resizeAxis, toLocal, toQuat, toVec3, transformEl, withLabels, worldPoint,
 } from './elements';
 import { type Hit, lineParam, pick } from './hit';
+import { randomId } from './random';
 import type { Renderer } from './renderer';
 import { faceAt } from './shapes';
 import { type Aabb, type Guide, aabbFrom, pushOut, restHeight, snapBox } from './snap';
 import {
   type El, type LinearEl, type LinearType, type ShapeEl, type ShapeType, type TextEl, type Vec3,
-  hasPoints, isBoundText, isFlatType, isLinear, isShape,
+  hasPoints, isBoundText, isFlatType, isLinear, isPortal, isShape,
 } from './types';
 
 const UP = new Vector3(0, 1, 0);
@@ -40,6 +41,7 @@ type HandleKind =
   | { kind: 'corner'; signs: [number, number, number] }
   | { kind: 'rot'; axis: 0 | 1 | 2 }
   | { kind: 'lift' }
+  | { kind: 'open' }
   | { kind: 'point'; index: number }
   | { kind: 'mid'; index: number };
 export type Handle = HandleKind & { x: number; y: number; world: Vector3 };
@@ -132,7 +134,7 @@ export class Interaction {
       this.hover = null;
       this.guides = [];
     }
-    this.r.sync(this.ed.elements, this.ed.state, this.ed.files);
+    this.r.sync(this.ed.elements, this.ed.state, this.ed.files, this.ed.doc);
     this.setCursor();
   };
 
@@ -339,6 +341,9 @@ export class Interaction {
         this.drag = { kind: 'laser' };
         this.addLaser(x, y);
         break;
+      case 'portal':
+        this.shapeDown('box', x, y, e, true);
+        break;
     }
   };
 
@@ -454,6 +459,11 @@ export class Interaction {
   private handleAt(x: number, y: number): Handle | null {
     let best: Handle | null = null, bd = 11;
     for (const h of this.handles) {
+      // the "Open" button is a wide pill, the rest are dots
+      if (h.kind === 'open') {
+        if (Math.abs(x - h.x) < 30 && Math.abs(y - h.y) < 13) return h;
+        continue;
+      }
       const d = Math.hypot(h.x - x, h.y - y) - (h.kind === 'point' ? 2 : 0);
       if (d < bd) { bd = d; best = h; }
     }
@@ -462,6 +472,11 @@ export class Interaction {
 
   private selectionDown(e: PointerEvent, x: number, y: number) {
     const handle = this.handleAt(x, y);
+    if (handle?.kind === 'open') {
+      const cube = this.ed.selected.find(isPortal);
+      if (cube) this.ed.go(cube.sceneId);
+      return;
+    }
     if (handle) { this.startHandleDrag(handle, x, y); return; }
     const hit = pick(this.r, this.ed.elements, x, y);
     if (hit && !hit.el.locked) {
@@ -722,6 +737,8 @@ export class Interaction {
         if (s.visible && s.y < minY) minY = s.y;
       }
       out.push({ kind: 'lift', world: liftWorld, x: top.x, y: minY - 26 });
+      // a cube that holds a drawing gets a button to go inside
+      if (single && isPortal(single)) out.push({ kind: 'open', world: liftWorld, x: top.x + 52, y: minY - 26 });
     };
 
     if (single && isLinear(single)) {
@@ -946,7 +963,7 @@ export class Interaction {
 
   // ---------- shape tools ----------
 
-  private shapeDown(type: ShapeType, x: number, y: number, e: PointerEvent) {
+  private shapeDown(type: ShapeType, x: number, y: number, e: PointerEvent, portal = false) {
     const hit = pick(this.r, this.ed.elements, x, y, { shapesOnly: true });
     let origin: Vector3, n: Vector3, ux: Vector3, uz: Vector3, ground = false;
     if (hit && hit.normal) {
@@ -974,7 +991,11 @@ export class Interaction {
     if (ground && this.smart(e)) this.snapGround(origin, others);
     this.hover = null;
     const q = new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(ux, n, uz));
-    this.drag = { kind: 'create', el: newShape(type, this.ed.state.style), origin, ux, n, uz, q, ground, added: false, others };
+    // a cube that holds a drawing is a see-through box carrying the id of that (new, empty) drawing
+    const el: ShapeEl = portal
+      ? { ...newShape('box', { ...this.ed.state.style, backgroundColor: 'transparent', strokeStyle: 'solid' }), sceneId: randomId() }
+      : newShape(type, this.ed.state.style);
+    this.drag = { kind: 'create', el, origin, ux, n, uz, q, ground, added: false, others };
   }
 
   private shapeDrag(d: Extract<Drag, { kind: 'create' }>, x: number, y: number, e: PointerEvent) {
@@ -1138,6 +1159,7 @@ export class Interaction {
     const hit = pick(this.r, this.ed.elements, x, y, { rawLabels: true, flatInterior: true });
     if (hit) {
       if (hit.el.type === 'text') { this.startTextEdit(hit.el.id, false); return; }
+      if (isPortal(hit.el)) return;
       if (isShape(hit.el) || hit.el.type === 'arrow') { this.editLabel(hit.el); return; }
     }
     this.newTextAt(x, y);
@@ -1252,6 +1274,7 @@ export class Interaction {
     const hit = pick(this.r, this.ed.elements, x, y, { rawLabels: true, flatInterior: true });
     if (!hit) { this.newTextAt(x, y); return; }
     if (hit.el.type === 'text') this.startTextEdit(hit.el.id, false);
+    else if (isPortal(hit.el)) this.ed.go(hit.el.sceneId);
     else if (isShape(hit.el) || hit.el.type === 'arrow') this.editLabel(hit.el);
   };
 
@@ -1328,10 +1351,16 @@ export class Interaction {
   };
 
   private onKeyDown = (e: KeyboardEvent) => {
-    if (isTyping(e.target)) return;
     const ed = this.ed;
     const mod = e.metaKey || e.ctrlKey;
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    // lookup works from anywhere, even while a field has the focus
+    if (mod && !e.shiftKey && !e.altKey && k === 'l') {
+      e.preventDefault();
+      if (!ed.confirmRequest) ed.runCommand('lookup');
+      return;
+    }
+    if (isTyping(e.target)) return;
     if (ed.confirmRequest) {
       if (k === 'Escape') ed.closeConfirm(false);
       return;
@@ -1356,6 +1385,8 @@ export class Interaction {
       else if (k === 's' && ed.fileKeys) ed.saveSceneFile();
       else if (k === 'o' && ed.fileKeys) ed.openScenePicker();
       else if (k === 'e' && e.shiftKey) ed.setState({ dialog: 'export' });
+      else if (k === 'ArrowUp' && e.shiftKey) ed.goUp();
+      else if (k === 'ArrowDown' && e.shiftKey) ed.goDown();
       else handled = false;
       if (handled) e.preventDefault();
       return;
@@ -1374,6 +1405,7 @@ export class Interaction {
       if (sel.length === 1) {
         e.preventDefault();
         if (sel[0].type === 'text') this.startTextEdit(sel[0].id, false);
+        else if (isPortal(sel[0])) ed.go(sel[0].sceneId);
         else if (isShape(sel[0]) || sel[0].type === 'arrow') this.editLabel(sel[0]);
       }
       return;
@@ -1746,6 +1778,17 @@ export class Interaction {
           ctx.fill();
           break;
         }
+        case 'open': {
+          ctx.font = '700 11px Nunito, system-ui, sans-serif';
+          ctx.roundRect(h.x - 27, h.y - 11, 54, 22, 11);
+          ctx.fillStyle = accent;
+          ctx.fill();
+          ctx.fillStyle = paper;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('Open ↵', h.x, h.y + 0.5);
+          break;
+        }
         case 'lift':
           ctx.moveTo(h.x, h.y - 9);
           ctx.lineTo(h.x + 6, h.y - 2);
@@ -1788,7 +1831,7 @@ function isLinearTool(t: string) {
 }
 
 function isShapeTool(t: string) {
-  return t === 'box' || t === 'diamond' || t === 'ellipsoid' || t === 'cylinder' || isFlatType(t);
+  return t === 'box' || t === 'diamond' || t === 'ellipsoid' || t === 'cylinder' || t === 'portal' || isFlatType(t);
 }
 
 export { hasPoints };

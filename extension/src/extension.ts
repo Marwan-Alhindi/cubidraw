@@ -4,8 +4,15 @@ import * as vscode from 'vscode';
 const VIEW_TYPE = 'cubidraw.editor';
 const unix = (s: string) => s.replace(/\r\n/g, '\n');
 
+/** The drawing that has the focus, so keyboard commands reach the right one. */
+let activeWebview: vscode.Webview | null = null;
+
 export function activate(context: vscode.ExtensionContext) {
   context.subscriptions.push(
+    // Cmd/Ctrl+L while a drawing is focused: look up (or create) a nested drawing by path
+    vscode.commands.registerCommand('cubidraw.lookup', () => {
+      void activeWebview?.postMessage({ type: 'command', name: 'lookup' });
+    }),
     vscode.window.registerCustomEditorProvider(VIEW_TYPE, new CubidrawEditor(context), {
       webviewOptions: { retainContextWhenHidden: true },
       supportsMultipleEditorsPerDocument: false,
@@ -49,13 +56,21 @@ class CubidrawEditor implements vscode.CustomTextEditorProvider {
     // The last text this webview wrote, so its own edits are not echoed back to it.
     let written: string | null = null;
 
+    activeWebview = webview;
+    panel.onDidChangeViewState(() => {
+      if (panel.active) activeWebview = webview;
+    });
+
     const changes = vscode.workspace.onDidChangeTextDocument((e) => {
       if (e.document.uri.toString() !== document.uri.toString() || !e.contentChanges.length) return;
       const text = unix(document.getText());
       if (text === written) return;
       void webview.postMessage({ type: 'update', text });
     });
-    panel.onDidDispose(() => changes.dispose());
+    panel.onDidDispose(() => {
+      changes.dispose();
+      if (activeWebview === webview) activeWebview = null;
+    });
 
     webview.onDidReceiveMessage(async (m: { type?: string; text?: string; theme?: string; items?: unknown; name?: string; base64?: string }) => {
       switch (m?.type) {

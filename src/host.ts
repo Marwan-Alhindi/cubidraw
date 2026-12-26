@@ -169,6 +169,8 @@ function webHost(ed: Editor, sandbox: boolean): Host {
       } else if (local) ed.loadScene(local);
 
       ed.onChange = save;
+      // which drawing is open is remembered too
+      ed.onViewChange = save;
       ed.onPrefChange = () => store.set(PREFS_KEY, JSON.stringify({ theme: ed.state.theme }));
       ed.onLibraryChange = () => {
         if (!store.set(LIB_KEY, JSON.stringify(ed.library))) ed.toast('The library is too big to keep in this browser');
@@ -205,7 +207,7 @@ function vscodeHost(ed: Editor, vs: VsCodeApi): Host {
   }, 250);
 
   window.addEventListener('message', (ev: MessageEvent) => {
-    const m = ev.data as { type?: string; text?: string; theme?: string; library?: LibraryItem[] };
+    const m = ev.data as { type?: string; text?: string; theme?: string; library?: LibraryItem[]; name?: string };
     if (!m || typeof m !== 'object') return;
     if (typeof m.text === 'string') m.text = m.text.replace(/\r\n/g, '\n');
     if (m.type === 'init') {
@@ -219,6 +221,9 @@ function vscodeHost(ed: Editor, vs: VsCodeApi): Host {
       ed.onPrefChange = () => vs.postMessage({ type: 'prefs', theme: ed.state.theme });
       ed.onLibraryChange = () => vs.postMessage({ type: 'library', items: ed.library });
       resolveInit?.();
+    } else if (m.type === 'command' && typeof m.name === 'string') {
+      // a keyboard shortcut the host app caught for us (lookup)
+      ed.runCommand(m.name);
     } else if (m.type === 'update') {
       // the file changed outside this editor (git, another editor, a revert)
       const text = m.text ?? '';

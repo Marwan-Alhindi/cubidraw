@@ -4,7 +4,7 @@ import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import { themeColor } from './constants';
-import { localBounds, pathMidpoint, pathOf, qt, v3, worldPoint } from './elements';
+import { cornersOf, localBounds, pathMidpoint, pathOf, qt, v3, worldPoint } from './elements';
 import { mulberry32 } from './random';
 import {
   buildShapeGeo, cylinderSilhouette, ellipsoidSilhouette, silhouetteParams, silhouetteSegmentCount, supportShape,
@@ -12,8 +12,8 @@ import {
 import { type P3, type Stroke, catmullRom, sketchCurve, sketchLine } from './sketch';
 import { rasterizeText } from './text';
 import {
-  type AppState, type Arrowhead, type CameraState, type El, type FileData, type FreedrawEl, type ImageEl,
-  type LinearEl, type ShapeEl, type TextEl, isFlatType, isLinear, isShape,
+  type AppState, type Arrowhead, type CameraState, type Doc, type El, type FileData, type FreedrawEl, type ImageEl,
+  type LinearEl, type ShapeEl, type TextEl, isBoundText, isFlatType, isLinear, isPortal, isShape,
 } from './types';
 
 // Fat lines get a small pull towards the camera so wobbly strokes are not swallowed by the faces they sit on.
@@ -124,7 +124,10 @@ void main() {
 
 class FatLines {
   readonly mesh: LineSegments2;
+  /** How far the stroke is pulled towards the camera, in the units of the drawing it belongs to. */
+  readonly bias: number;
   constructor(public mat: LineMaterial, public baseWidth: number) {
+    this.bias = (mat.uniforms as unknown as Record<string, { value: number }>).depthBias.value;
     this.mesh = new LineSegments2(new LineSegmentsGeometry(), mat);
     this.mesh.frustumCulled = false;
     this.mesh.visible = false;
@@ -187,9 +190,40 @@ interface ElObj {
   update?: (camLocal: THREE.Vector3) => void;
   /** Stroke materials of a flat shape, which need to know where its plane is on every frame. */
   planeMats?: LineMaterial[];
+  /** Name plate of a cube that holds a drawing; turns to face the camera. */
+  tag?: THREE.Mesh;
+  /** The drawing inside such a cube, shown in miniature. */
+  mini?: { group: THREE.Group; scale: number; byId: Map<string, El> };
+  kids?: ElObj[];
   key: string;
   stale?: boolean;
 }
+
+/**
+ * The coordinate system some objects live in: the drawing on screen, or a miniature inside a cube.
+ * Everything that depends on the camera is worked out with the camera as seen from inside that space.
+ */
+interface Space {
+  camPos: THREE.Vector3;
+  camQuat: THREE.Quaternion;
+  byId: Map<string, El>;
+  /** Size of one unit of this space in world units. */
+  scale: number;
+  /** Space to world. Null for the drawing on screen, where they are the same. */
+  matrix: THREE.Matrix4 | null;
+  quat: THREE.Quaternion | null;
+}
+
+const uids = new WeakMap<object, number>();
+let uidNext = 1;
+/** A number that stays the same for as long as it is the same object. */
+function uid(o: object | undefined): number {
+  if (!o) return 0;
+  let n = uids.get(o);
+  if (!n) { n = uidNext++; uids.set(o, n); }
+  return n;
+}
+
 
 export interface Pose {
   pos: THREE.Vector3;
@@ -235,6 +269,10 @@ export class Renderer {
   private textures = new Map<string, { tex: THREE.Texture | null }>();
   private state: AppState | null = null;
   private layerOf = new Map<string, number>();
+  private doc: Doc | null = null;
+  /** What the builders below look things up in: the drawing on screen, or the one inside a cube. */
+  private ctx: { byId: Map<string, El>; layerOf: Map<string, number>; mini: boolean } = { byId: this.byId, layerOf: this.layerOf, mini: false };
+  private texEpoch = 0;
   private theme: 'light' | 'dark' = 'light';
   private paperHex = '#ffffff';
   private raf = 0;
@@ -350,6 +388,20 @@ export class Renderer {
     const t = this.cam.target;
     const r = (x: number) => Math.round(x * 1000) / 1000;
     return { target: [r(t.x), r(t.y), r(t.z)], theta: r(this.cam.theta), phi: r(this.cam.phi), zoom: r(this.cam.zoom) };
+  }
+
+  /** The view a new drawing starts with. */
+  homeCamera() {
+    this.setCamera({ target: [0, 0, 0], theta: HOME_THETA, phi: HOME_PHI, zoom: 1 });
+  }
+
+  /** Play the zoom that goes with entering a cube ('in'), leaving one ('out') or jumping elsewhere. */
+  transition(kind: 'in' | 'out' | 'jump', origin: { x: number; y: number } | null) {
+    const el = this.container;
+    el.style.transformOrigin = origin ? `${origin.x}px ${origin.y}px` : '50% 50%';
+    el.style.animation = 'none';
+    void el.offsetWidth;
+    el.style.animation = `cd-zoom-${kind} 380ms cubic-bezier(.2, .8, .2, 1)`;
   }
 
   setCamera(s: CameraState) {
@@ -486,18 +538,26 @@ export class Renderer {
 
   /** Where an element is drawn. Labels and camera-facing elements differ from their stored pose. */
   pose(el: El): Pose {
+    return this.poseIn(el, this.mainSpace());
+  }
+
+  private mainSpace(): Space {
+    return { camPos: this.camera.position, camQuat: this.camera.quaternion, byId: this.byId, scale: 1, matrix: null, quat: null };
+  }
+
+  private poseIn(el: El, sp: Space): Pose {
     if (el.type === 'text' && el.containerId) {
-      const c = this.byId.get(el.containerId);
-      if (c) return { pos: this.labelPos(c), quat: this.camera.quaternion.clone() };
+      const c = sp.byId.get(el.containerId);
+      if (c) return { pos: this.labelPos(c, sp.camPos), quat: sp.camQuat.clone() };
     }
-    if ((el.type === 'text' || el.type === 'image') && el.billboard) return { pos: v3(el.pos), quat: this.camera.quaternion.clone() };
+    if ((el.type === 'text' || el.type === 'image') && el.billboard) return { pos: v3(el.pos), quat: sp.camQuat.clone() };
     return { pos: v3(el.pos), quat: qt(el.rot) };
   }
 
-  private labelPos(c: El): THREE.Vector3 {
+  private labelPos(c: El, camPos: THREE.Vector3): THREE.Vector3 {
     if (isShape(c)) {
       const center = v3(c.pos);
-      const dir = this.camera.position.clone().sub(center).normalize();
+      const dir = camPos.clone().sub(center).normalize();
       const local = dir.clone().applyQuaternion(qt(c.rot).invert());
       const s = supportShape(c.type, [c.size[0] / 2, c.size[1] / 2, c.size[2] / 2], [local.x, local.y, local.z]);
       // far enough out that the shape's own (camera-biased) outline never cuts through the text
@@ -505,14 +565,15 @@ export class Renderer {
     }
     if (isLinear(c)) {
       const mid = worldPoint(c, pathMidpoint(c));
-      return mid.addScaledVector(this.camera.position.clone().sub(mid).normalize(), 9);
+      return mid.addScaledVector(camPos.clone().sub(mid).normalize(), 9);
     }
     return v3(c.pos);
   }
 
   // ---------- scene sync ----------
 
-  sync(elements: El[], state: AppState, files: Record<string, FileData>) {
+  sync(elements: El[], state: AppState, files: Record<string, FileData>, doc: Doc | null = this.doc) {
+    this.doc = doc;
     const paper = themeColor(state.viewBackgroundColor, state.theme);
     if (paper !== this.paperHex || state.theme !== this.theme) {
       this.paperHex = paper;
@@ -529,6 +590,7 @@ export class Renderer {
     this.state = state;
     this.byId = new Map(elements.map((e) => [e.id, e]));
     this.layerOf = this.layers(elements);
+    this.ctx = { byId: this.byId, layerOf: this.layerOf, mini: false };
 
     const erase = state.pendingEraseIds.length ? new Set(state.pendingEraseIds) : null;
     const seen = new Set<string>();
@@ -585,6 +647,11 @@ export class Renderer {
 
   /** Things outside the element that change how it is drawn. */
   private contextKey(el: El): string {
+    if (isPortal(el)) {
+      // redraw the cube when the drawing inside it, or its name, changes
+      const node = this.doc?.scenes[el.sceneId];
+      return `P${uid(node?.elements)}|${node?.name ?? ''}|${this.texEpoch}`;
+    }
     const layer = this.layerOf.get(el.id);
     if (layer) return `L${layer}`;
     if (el.type === 'text' && el.containerId) {
@@ -597,6 +664,7 @@ export class Renderer {
 
   private disposeObj(o: ElObj) {
     this.root.remove(o.group);
+    for (const k of o.kids ?? []) this.disposeObj(k);
     for (const l of o.lines) l.dispose();
     for (const t of o.trash) t.dispose();
   }
@@ -633,30 +701,50 @@ export class Renderer {
     }
   };
 
-  private draw() {
-    const camLocal = new THREE.Vector3(), qi = new THREE.Quaternion(), planeN = new THREE.Vector3(), planeP = new THREE.Vector3();
-    for (const obj of this.objs.values()) {
-      if (!obj.group.visible) continue;
-      const pose = this.pose(obj.el);
-      obj.group.position.copy(pose.pos);
-      obj.group.quaternion.copy(pose.quat);
-      const ppu = this.pxPerUnit(pose.pos);
-      for (const l of obj.lines) l.mat.linewidth = Math.min(64, Math.max(0.8, l.baseWidth * ppu));
-      if (obj.update) {
-        camLocal.copy(this.camera.position).sub(pose.pos).applyQuaternion(qi.copy(pose.quat).invert());
-        obj.update(camLocal);
-      }
-      if (obj.planeMats) {
-        // the shape's plane in camera space
-        const n = planeN.set(0, 1, 0).applyQuaternion(pose.quat).transformDirection(this.camera.matrixWorldInverse);
-        const d = planeP.copy(pose.pos).applyMatrix4(this.camera.matrixWorldInverse).dot(n);
-        for (const m of obj.planeMats) {
-          const u = m.uniforms as unknown as Record<string, { value: unknown }>;
-          (u.planeN.value as THREE.Vector3).copy(n);
-          u.planeD.value = d;
-        }
+  /** Place one object for this frame and refresh the parts of it that depend on the camera. */
+  private tick(obj: ElObj, sp: Space) {
+    const pose = this.poseIn(obj.el, sp);
+    obj.group.position.copy(pose.pos);
+    obj.group.quaternion.copy(pose.quat);
+    // the same pose in world terms (different only inside a miniature)
+    const wp = sp.matrix ? pose.pos.clone().applyMatrix4(sp.matrix) : pose.pos;
+    const wq = sp.quat ? sp.quat.clone().multiply(pose.quat) : pose.quat;
+    const ppu = this.pxPerUnit(wp) * sp.scale;
+    for (const l of obj.lines) {
+      l.mat.linewidth = Math.min(64, Math.max(sp.matrix ? 0.6 : 0.8, l.baseWidth * ppu));
+      if (sp.matrix) (l.mat.uniforms as unknown as Record<string, { value: number }>).depthBias.value = l.bias * sp.scale;
+    }
+    if (obj.update) obj.update(sp.camPos.clone().sub(pose.pos).applyQuaternion(pose.quat.clone().invert()));
+    if (obj.planeMats) {
+      // the shape's plane in camera space
+      const n = new THREE.Vector3(0, 1, 0).applyQuaternion(wq).transformDirection(this.camera.matrixWorldInverse);
+      const d = wp.clone().applyMatrix4(this.camera.matrixWorldInverse).dot(n);
+      for (const m of obj.planeMats) {
+        const u = m.uniforms as unknown as Record<string, { value: unknown }>;
+        (u.planeN.value as THREE.Vector3).copy(n);
+        u.planeD.value = d;
       }
     }
+    if (obj.tag) obj.tag.quaternion.copy(pose.quat).invert().multiply(sp.camQuat);
+    if (obj.kids && obj.mini) {
+      const s = obj.mini.scale;
+      const matrix = new THREE.Matrix4().compose(wp, wq, new THREE.Vector3(1, 1, 1))
+        .multiply(new THREE.Matrix4().compose(obj.mini.group.position, new THREE.Quaternion(), new THREE.Vector3(s, s, s)));
+      const inner: Space = {
+        camPos: this.camera.position.clone().applyMatrix4(matrix.clone().invert()),
+        camQuat: wq.clone().invert().multiply(this.camera.quaternion),
+        byId: obj.mini.byId,
+        scale: sp.scale * s,
+        matrix,
+        quat: wq,
+      };
+      for (const k of obj.kids) this.tick(k, inner);
+    }
+  }
+
+  private draw() {
+    const main = this.mainSpace();
+    for (const obj of this.objs.values()) if (obj.group.visible) this.tick(obj, main);
     const fade = this.distance * 2.4 + 700;
     this.grid.position.set(this.cam.target.x, 0, this.cam.target.z);
     this.grid.scale.set(fade * 2.2, 1, fade * 2.2);
@@ -726,7 +814,10 @@ export class Renderer {
 
   private build(el: El, opacity: number): ElObj {
     const obj: ElObj = { el, group: new THREE.Group(), lines: [], trash: [], key: '' };
-    if (isShape(el)) this.buildShape(obj, el, opacity);
+    if (isShape(el)) {
+      this.buildShape(obj, el, opacity);
+      if (isPortal(el)) this.buildPortal(obj, el, opacity);
+    }
     else if (isLinear(el)) this.buildLinear(obj, el, opacity);
     else if (el.type === 'freedraw') this.buildFreedraw(obj, el, opacity);
     else if (el.type === 'text') this.buildText(obj, el, opacity);
@@ -755,7 +846,7 @@ export class Renderer {
     const geo = buildShapeGeo(el, rng);
     const h: P3 = [el.size[0] / 2, el.size[1] / 2, el.size[2] / 2];
     // flat shapes: fill, hatching and outline each get their own hair-thin depth layer
-    const base = flat ? (2 * (this.layerOf.get(el.id) ?? 0) + 1) * LAYER : -1;
+    const base = flat ? (2 * (this.ctx.layerOf.get(el.id) ?? 0) + 1) * LAYER : -1;
     const bias = 1.4 + el.roughness * 1.3 + el.strokeWidth * 0.4;
 
     if (el.backgroundColor !== 'transparent') {
@@ -922,8 +1013,50 @@ export class Renderer {
     this.addLines(obj, this.lineMat(this.color(el.strokeColor), opacity, null, 1.2 + el.strokeWidth * 0.6), el.strokeWidth * 2.2, seg);
   }
 
+  /** A cube that holds a drawing: its name on a plate above it, and the drawing itself in miniature inside. */
+  private buildPortal(obj: ElObj, el: ShapeEl & { sceneId: string }, opacity: number) {
+    const node = this.doc?.scenes[el.sceneId];
+    const ink = themeColor(el.strokeColor === 'transparent' ? '#1e1e1e' : el.strokeColor, this.theme);
+    const r = rasterizeText(node?.name ?? 'untitled', 15, 2, 'center', ink, this.paperHex);
+    const tex = new THREE.CanvasTexture(r.canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = Math.min(8, this.gl.capabilities.getMaxAnisotropy());
+    const g = new THREE.PlaneGeometry(r.w, r.h);
+    const m = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide, opacity });
+    const tag = new THREE.Mesh(g, m);
+    tag.renderOrder = 2;
+    tag.position.set(0, el.size[1] / 2 + r.h / 2 + 7, 0);
+    obj.group.add(tag);
+    obj.tag = tag;
+    obj.trash.push(g, m, tex);
+    // inside a miniature, cubes keep their name but are not opened up a second time
+    if (this.ctx.mini) return;
+
+    const inside = (node?.elements ?? []).slice(0, 500);
+    const min = new THREE.Vector3(Infinity, Infinity, Infinity), max = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
+    for (const e of inside) if (!isBoundText(e)) for (const c of cornersOf(e)) { min.min(c); max.max(c); }
+    if (!Number.isFinite(min.x)) return;
+    // shrink the drawing to fit, standing on the floor of the cube
+    const floor = Math.min(0, min.y);
+    const fill = 0.8;
+    const s = Math.min(1.5, fill * Math.min(el.size[0] / Math.max(1, max.x - min.x), el.size[1] / Math.max(1, max.y - floor), el.size[2] / Math.max(1, max.z - min.z)));
+    const mini = new THREE.Group();
+    mini.scale.setScalar(s);
+    mini.position.set(-((min.x + max.x) / 2) * s, -el.size[1] / 2 + (el.size[1] * (1 - fill)) / 2 - floor * s, -((min.z + max.z) / 2) * s);
+    obj.group.add(mini);
+    const outer = this.ctx;
+    this.ctx = { byId: new Map(inside.map((e) => [e.id, e])), layerOf: this.layers(inside), mini: true };
+    obj.kids = inside.map((e) => {
+      const k = this.build(e, (e.opacity / 100) * opacity);
+      mini.add(k.group);
+      return k;
+    });
+    obj.mini = { group: mini, scale: s, byId: this.ctx.byId };
+    this.ctx = outer;
+  }
+
   private buildText(obj: ElObj, el: TextEl, opacity: number) {
-    const container = el.containerId ? this.byId.get(el.containerId) : undefined;
+    const container = el.containerId ? this.ctx.byId.get(el.containerId) : undefined;
     const plate = container && isLinear(container) ? this.paperHex : null;
     const r = rasterizeText(el.text || ' ', el.fontSize, el.fontFamily, el.textAlign, themeColor(el.strokeColor, this.theme), plate);
     const tex = new THREE.CanvasTexture(r.canvas);
@@ -953,6 +1086,7 @@ export class Renderer {
         tex.anisotropy = Math.min(8, this.gl.capabilities.getMaxAnisotropy());
         tex.needsUpdate = true;
         e.tex = tex;
+        this.texEpoch++;
         if (this.state) this.sync(this.elements, this.state, this.files);
       };
       img.src = file.dataURL;

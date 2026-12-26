@@ -6,6 +6,7 @@ import { loadFonts } from '../editor/text';
 import { type Host, parseScene } from '../host';
 import { BottomRight, ContextMenu, Footer, Library, Welcome } from './Chrome';
 import { Dialogs } from './Dialogs';
+import { Tree } from './Nav';
 import { Panel } from './Panel';
 import { TopBar } from './Toolbar';
 
@@ -41,13 +42,20 @@ export function App({ ed, host }: { ed: Editor; host: Host }) {
 
   const s = ed.state;
   const empty = ed.elements.length === 0 && s.tool === 'selection' && !s.dialog && !ed.confirmRequest;
+  const single = Object.keys(ed.doc.scenes).length === 1;
   return (
-    <div className={`cd-app ${s.theme}`}>
+    <div className={`cd-app ${s.theme} ${s.treeOpen ? 'tree-open' : ''}`}>
       <div className="cd-canvas" ref={canvas} />
       {ready && (
         <div className="cd-ui">
-          {empty && <Welcome />}
+          {empty && single && <Welcome />}
+          {empty && !single && (
+            <div className="cd-welcome cd-welcome-small">
+              <p>Nothing in this drawing yet. Pick a tool and start, or go back up with the Up button.</p>
+            </div>
+          )}
           <TopBar ed={ed} host={host} />
+          <Tree ed={ed} />
           <Panel ed={ed} />
           <Library ed={ed} />
           <Footer ed={ed} />

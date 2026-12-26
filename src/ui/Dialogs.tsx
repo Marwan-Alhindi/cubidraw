@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Editor } from '../editor/editor';
 import { type Host, makeShareLink } from '../host';
 import { MOD } from './Chrome';
+import { Lookup } from './Nav';
 
 function Dialog({ title, small, onClose, children }: { title: string; small?: boolean; onClose: () => void; children: ReactNode }) {
   return (
@@ -44,6 +45,16 @@ function Help({ ed }: { ed: Editor }) {
           ['Reset view', 'Home'],
           ['Look along an axis', 'Click the compass'],
           ['Show or hide grid', `${MOD} + '`],
+        ])}
+        <h4>Drawings inside drawings</h4>
+        {rows([
+          ['Look up or create a drawing', `${MOD} + L`],
+          ['Go inside a cube', 'Double-click / Enter'],
+          ['Up one level', `${MOD} + Shift + ↑`],
+          ['Shrink the top drawing into a cube', `${MOD} + Shift + ↑ at the top`],
+          ['Into the selected cube', `${MOD} + Shift + ↓`],
+          ['New cube with a drawing inside', 'N'],
+          ['Make a level in lookup', 'Type a dot: a.b.c'],
         ])}
         <h4>Tools</h4>
         {rows([
@@ -186,6 +197,7 @@ export function Dialogs({ ed, host }: { ed: Editor; host: Host }) {
     case 'help': return <Help ed={ed} />;
     case 'export': return <Export ed={ed} host={host} />;
     case 'share': return <Share ed={ed} host={host} />;
+    case 'lookup': return <Lookup ed={ed} />;
     default: return null;
   }
 }

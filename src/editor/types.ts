@@ -6,7 +6,8 @@ export type FlatType = 'rectangle' | 'rhombus' | 'ellipse';
 export type ShapeType = 'box' | 'diamond' | 'ellipsoid' | 'cylinder' | FlatType;
 export type LinearType = 'arrow' | 'line';
 export type ElType = ShapeType | LinearType | 'freedraw' | 'text' | 'image';
-export type ToolType = 'selection' | 'hand' | ElType | 'eraser' | 'laser';
+/** `portal` draws a cube that holds another drawing. */
+export type ToolType = 'selection' | 'hand' | ElType | 'eraser' | 'laser' | 'portal';
 
 export type FillStyle = 'hachure' | 'cross-hatch' | 'solid';
 export type StrokeStyle = 'solid' | 'dashed' | 'dotted';
@@ -41,6 +42,8 @@ export interface ElBase {
 
 export interface ShapeEl extends ElBase {
   type: ShapeType;
+  /** A box with this set is a doorway: it holds another drawing, shown inside in miniature, that can be entered. */
+  sceneId?: string;
 }
 
 export interface LinearEl extends ElBase {
@@ -107,7 +110,7 @@ export interface ItemStyle {
   endArrowhead: Arrowhead;
 }
 
-export type DialogName = 'help' | 'export' | 'share' | null;
+export type DialogName = 'help' | 'export' | 'share' | 'lookup' | null;
 
 export interface AppState {
   tool: ToolType;
@@ -127,6 +130,8 @@ export interface AppState {
   dialog: DialogName;
   menuOpen: boolean;
   libraryOpen: boolean;
+  /** The panel listing every drawing in the file. */
+  treeOpen: boolean;
   contextMenu: { x: number; y: number } | null;
   toast: string | null;
   /** Transient: elements the eraser is about to remove. */
@@ -137,10 +142,24 @@ export interface AppState {
   multiPoint: boolean;
 }
 
+/** One drawing. Drawings nest: a cube in one drawing can hold another. */
+export interface SceneNode {
+  id: string;
+  name: string;
+  elements: El[];
+}
+
+/** Everything in a file: all its drawings, and which one is the top. */
+export interface Doc {
+  rootId: string;
+  scenes: Record<string, SceneNode>;
+}
+
 export interface SceneFile {
   type: 'cubidraw';
-  version: 1;
+  version: 1 | 2;
   source: string;
+  /** The top drawing. Version 1 files have only this. */
   elements: El[];
   appState: {
     viewBackgroundColor: string;
@@ -148,6 +167,15 @@ export interface SceneFile {
     camera?: CameraState;
   };
   files: Record<string, FileData>;
+  /** Name and id of the top drawing. */
+  name?: string;
+  rootId?: string;
+  /** The drawing that was open when the file was saved. */
+  currentId?: string;
+  /** Every drawing below the top one. */
+  scenes?: SceneNode[];
+  /** Where the camera was left in each drawing. */
+  cameras?: Record<string, CameraState>;
 }
 
 export interface LibraryItem {
@@ -156,11 +184,15 @@ export interface LibraryItem {
   elements: El[];
   files: Record<string, FileData>;
   thumb: string;
+  /** Drawings held by any cubes in the item. */
+  scenes?: SceneNode[];
 }
 
 export const isFlatType = (t: string): t is FlatType => t === 'rectangle' || t === 'rhombus' || t === 'ellipse';
 export const isShape = (el: El): el is ShapeEl =>
   el.type === 'box' || el.type === 'diamond' || el.type === 'ellipsoid' || el.type === 'cylinder' || isFlatType(el.type);
+/** A cube that holds another drawing. */
+export const isPortal = (el: El): el is ShapeEl & { sceneId: string } => el.type === 'box' && typeof (el as ShapeEl).sceneId === 'string' && !!(el as ShapeEl).sceneId;
 export const isLinear = (el: El): el is LinearEl => el.type === 'arrow' || el.type === 'line';
 export const isFreedraw = (el: El): el is FreedrawEl => el.type === 'freedraw';
 export const isText = (el: El): el is TextEl => el.type === 'text';

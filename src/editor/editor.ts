@@ -2,16 +2,30 @@
 import { Euler, Quaternion, Vector3 } from 'three';
 import { APP_NAME, DEFAULT_STYLE, FLAT_OF, GRID_SIZE, SOLID_OF } from './constants';
 import {
-  cloneElements, cornersOf, expandGroups, qt, resizeAxis, resolveBindings, toQuat, toVec3, transformEl, v3, withLabels,
+  ROOT_NAME, childrenOf, cleanName, findByPath, newDoc, parentMap, pathIds, portalKey, reconcile, scenesUnder, uniqueName,
+} from './doc';
+import {
+  cloneElements, cornersOf, expandGroups, newShape, qt, resizeAxis, resolveBindings, toQuat, toVec3, transformEl, v3, withLabels,
 } from './elements';
 import { randomId } from './random';
 import type { Renderer } from './renderer';
 import { measureText } from './text';
 import {
-  type AppState, type El, type FileData, type ImageEl, type ItemStyle, type LibraryItem, type SceneFile, type TextEl,
-  type ToolType, type Vec3, hasPoints, isBoundText, isFlatType, isLinear, isShape,
+  type AppState, type CameraState, type Doc, type El, type FileData, type ImageEl, type ItemStyle, type LibraryItem,
+  type SceneFile, type SceneNode, type ShapeEl, type TextEl, type ToolType, type Vec3,
+  hasPoints, isBoundText, isFlatType, isLinear, isPortal, isShape,
 } from './types';
 import { newImage, newText } from './elements';
+
+const EMPTY: El[] = [];
+
+/** One undoable change: the whole file before and after, and which drawing was open each time. */
+interface Step {
+  before: Doc;
+  beforeAt: string;
+  after: Doc;
+  afterAt: string;
+}
 
 export function fitText<T extends TextEl>(el: T): T {
   const { w, h } = measureText(el.text, el.fontSize, el.fontFamily);
@@ -35,6 +49,7 @@ function initialState(): AppState {
     dialog: null,
     menuOpen: false,
     libraryOpen: false,
+    treeOpen: false,
     contextMenu: null,
     toast: null,
     pendingEraseIds: [],
@@ -68,7 +83,12 @@ export interface ConfirmRequest {
 }
 
 export class Editor {
-  elements: El[] = [];
+  /** Every drawing in the file. Never changed in place: each edit makes a new object. */
+  doc: Doc = newDoc();
+  /** The drawing on screen. */
+  currentId: string = this.doc.rootId;
+  /** Where the camera was left in each drawing. */
+  cameras: Record<string, CameraState> = {};
   confirmRequest: ConfirmRequest | null = null;
   /** False where the host app owns Cmd+S / Cmd+O (the editor extension). */
   fileKeys = true;
@@ -81,6 +101,8 @@ export class Editor {
 
   /** Called after anything that belongs in the saved file changes. */
   onChange: (() => void) | null = null;
+  /** Called after moving to another drawing, which changes what is on screen but not the drawings. */
+  onViewChange: (() => void) | null = null;
   onLibraryChange: (() => void) | null = null;
   onPrefChange: (() => void) | null = null;
   openImagePicker: () => void = () => {};
@@ -89,10 +111,22 @@ export class Editor {
   startTextEdit: (id: string, isNew: boolean) => void = () => {};
 
   private listeners = new Set<() => void>();
-  private undoStack: El[][] = [];
-  private redoStack: El[][] = [];
-  private committed: El[] = this.elements;
+  private undoStack: Step[] = [];
+  private redoStack: Step[] = [];
+  private committed: Doc = this.doc;
+  private committedAt: string = this.currentId;
   private idMap: Map<string, El> | null = null;
+
+  /** The elements of the drawing on screen. */
+  get elements(): El[] {
+    return this.doc.scenes[this.currentId]?.elements ?? EMPTY;
+  }
+
+  set elements(next: El[]) {
+    const node = this.doc.scenes[this.currentId];
+    if (!node || node.elements === next) return;
+    this.doc = { rootId: this.doc.rootId, scenes: { ...this.doc.scenes, [this.currentId]: { ...node, elements: next } } };
+  }
   private toastTimer = 0;
 
   subscribe = (fn: () => void) => {
@@ -130,8 +164,11 @@ export class Editor {
 
   setElements(next: El[], commit = false) {
     next = resolveBindings(next);
-    if (next === this.elements && !commit) return;
+    const prev = this.elements;
+    if (next === prev && !commit) return;
     this.elements = next;
+    // cubes added, copied or removed: give each its own drawing and drop the ones left behind
+    if (next !== prev && portalKey(next) !== portalKey(prev)) this.doc = reconcile(this.doc);
     this.idMap = null;
     this.pruneSelection();
     if (commit) this.commitQuiet();
@@ -147,38 +184,39 @@ export class Editor {
   }
 
   private commitQuiet() {
-    if (this.elements === this.committed) return;
-    this.undoStack.push(this.committed);
+    if (this.doc === this.committed) return;
+    this.undoStack.push({ before: this.committed, beforeAt: this.committedAt, after: this.doc, afterAt: this.currentId });
     if (this.undoStack.length > 300) this.undoStack.shift();
-    this.committed = this.elements;
+    this.committed = this.doc;
+    this.committedAt = this.currentId;
     this.redoStack = [];
   }
 
-  /** Record the current scene as one undo step. */
+  /** Record the current state as one undo step. */
   commit() {
-    if (this.elements === this.committed) return;
+    if (this.doc === this.committed) return;
     this.commitQuiet();
     this.emit();
   }
 
-  get canUndo() { return this.undoStack.length > 0 || this.elements !== this.committed; }
+  get canUndo() { return this.undoStack.length > 0 || this.doc !== this.committed; }
   get canRedo() { return this.redoStack.length > 0; }
 
   undo() {
     if (this.state.editingTextId) return;
     this.commitQuiet();
-    const prev = this.undoStack.pop();
-    if (!prev) return;
-    this.redoStack.push(this.elements);
-    this.restore(prev);
+    const step = this.undoStack.pop();
+    if (!step) return;
+    this.redoStack.push(step);
+    this.restore(step.before, step.beforeAt);
   }
 
   redo() {
     if (this.state.editingTextId) return;
-    const next = this.redoStack.pop();
-    if (!next) return;
-    this.undoStack.push(this.elements);
-    this.restore(next);
+    const step = this.redoStack.pop();
+    if (!step) return;
+    this.undoStack.push(step);
+    this.restore(step.after, step.afterAt);
   }
 
   undoRedo(kind: 'undo' | 'redo') {
@@ -202,18 +240,24 @@ export class Editor {
   /** Re-measure all text (after the fonts have loaded). */
   refitText() {
     let changed = false;
-    const next = this.elements.map((el) => {
-      if (el.type !== 'text') return el;
-      const f = fitText(el);
-      if (f.size[0] === el.size[0] && f.size[1] === el.size[1]) return el;
-      changed = true;
-      return f;
-    });
+    const scenes: Record<string, SceneNode> = {};
+    for (const node of Object.values(this.doc.scenes)) {
+      let touched = false;
+      const elements = node.elements.map((el) => {
+        if (el.type !== 'text') return el;
+        const f = fitText(el);
+        if (f.size[0] === el.size[0] && f.size[1] === el.size[1]) return el;
+        touched = true;
+        return f;
+      });
+      scenes[node.id] = touched ? { ...node, elements } : node;
+      changed = changed || touched;
+    }
     if (changed) {
-      const wasCommitted = this.elements === this.committed;
-      this.elements = next;
+      const wasCommitted = this.doc === this.committed;
+      this.doc = { rootId: this.doc.rootId, scenes };
       this.idMap = null;
-      if (wasCommitted) this.committed = next;
+      if (wasCommitted) this.committed = this.doc;
     }
     this.renderer?.refreshText();
     this.emit();
@@ -230,13 +274,252 @@ export class Editor {
     }), true);
   }
 
-  private restore(els: El[]) {
-    this.elements = els;
-    this.committed = els;
+  private restore(doc: Doc, at: string) {
+    const from = this.currentId;
+    const to = doc.scenes[at] ? at : doc.rootId;
+    if (to !== from) this.switchScene(to);
+    this.doc = doc;
+    this.committed = doc;
+    this.committedAt = to;
     this.idMap = null;
     this.pruneSelection();
     this.emit();
+    if (to !== from) this.arrive(from, 'jump');
     this.onChange?.();
+  }
+
+  // ---------- drawings inside drawings ----------
+
+  get isTop() { return this.currentId === this.doc.rootId; }
+  get parentId(): string | null { return parentMap(this.doc).get(this.currentId) ?? null; }
+  get current(): SceneNode { return this.doc.scenes[this.currentId]; }
+
+  /** How a new cube looks: see-through, so the drawing inside shows. */
+  private cubeStyle(): ItemStyle {
+    return { ...this.state.style, backgroundColor: 'transparent', strokeStyle: 'solid', opacity: 100 };
+  }
+
+  /** Leave the drawing on screen for another one. Does not redraw or record anything by itself. */
+  private switchScene(id: string) {
+    if (this.renderer && this.doc.scenes[this.currentId]) this.cameras = { ...this.cameras, [this.currentId]: this.renderer.getCamera() };
+    this.currentId = id;
+    this.idMap = null;
+    this.state = {
+      ...this.state,
+      selectedIds: [], editingTextId: null, pendingEraseIds: [], bindTargetId: null, multiPoint: false,
+      contextMenu: null, menuOpen: false, dialog: this.state.dialog === 'lookup' ? null : this.state.dialog,
+    };
+  }
+
+  /** Where the cube holding a drawing is on screen right now. */
+  private cubeOnScreen(sceneId: string): { x: number; y: number } | null {
+    const cube = this.elements.find((e) => isPortal(e) && e.sceneId === sceneId);
+    const p = cube && this.renderer?.project(v3(cube.pos));
+    return p && p.visible ? { x: p.x, y: p.y } : null;
+  }
+
+  /** After switching: put the camera where it was left (or frame the drawing) and play the zoom. */
+  private arrive(from: string, how: 'in' | 'out' | 'jump', origin: { x: number; y: number } | null = null) {
+    const r = this.renderer;
+    if (!r) return;
+    const saved = this.cameras[this.currentId];
+    if (saved) r.setCamera(saved);
+    else if (this.elements.some((e) => !isBoundText(e))) r.zoomToFit();
+    else r.homeCamera();
+    r.transition(how, how === 'out' ? this.cubeOnScreen(from) : origin);
+  }
+
+  /** Open another drawing of this file. */
+  go(id: string) {
+    if (!this.doc.scenes[id] || id === this.currentId) return;
+    this.commitQuiet();
+    const from = this.currentId;
+    const pm = parentMap(this.doc);
+    const how = pm.get(id) === from ? 'in' : pm.get(from) === id ? 'out' : 'jump';
+    const origin = how === 'in' ? this.cubeOnScreen(id) : null;
+    this.switchScene(id);
+    this.committedAt = id;
+    this.emit();
+    this.arrive(from, how, origin);
+    this.onViewChange?.();
+  }
+
+  /**
+   * Up one level. At the top there is nowhere to go yet, so the whole drawing shrinks into a cube
+   * inside a new, bigger drawing.
+   */
+  goUp() {
+    const parent = this.parentId;
+    if (parent) { this.go(parent); return; }
+    this.commitQuiet();
+    const old = this.doc.scenes[this.doc.rootId];
+    const from = old.id;
+    const topId = randomId();
+    const cube: ShapeEl = { ...newShape('box', this.cubeStyle()), sceneId: old.id, size: [240, 240, 240], pos: [0, 120, 0] };
+    const inner = { ...old, name: old.name === ROOT_NAME ? 'untitled' : old.name };
+    this.switchScene(topId);
+    this.doc = reconcile({ rootId: topId, scenes: { ...this.doc.scenes, [old.id]: inner, [topId]: { id: topId, name: ROOT_NAME, elements: [cube] } } });
+    this.state = { ...this.state, selectedIds: [cube.id], tool: 'selection' };
+    this.commitQuiet();
+    this.emit();
+    this.arrive(from, 'out');
+    this.onChange?.();
+    this.toast('The drawing is now a cube. Double-click it to go back inside');
+  }
+
+  /** Go into the selected cube, or the first cube there is. */
+  goDown() {
+    const sel = this.selected.find(isPortal);
+    const target = sel?.sceneId ?? childrenOf(this.doc, this.currentId)[0]?.id;
+    if (target) this.go(target);
+  }
+
+  /** A free spot on the ground beside what is already drawn. */
+  private freeSpot(parent: SceneNode, size: number): Vec3 {
+    let maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    for (const el of parent.elements) {
+      if (isBoundText(el)) continue;
+      for (const c of cornersOf(el)) { maxX = Math.max(maxX, c.x); minZ = Math.min(minZ, c.z); maxZ = Math.max(maxZ, c.z); }
+    }
+    if (!Number.isFinite(maxX)) return [0, size / 2, 0];
+    return [Math.round(maxX + 80 + size / 2), size / 2, Math.round((minZ + maxZ) / 2)];
+  }
+
+  /** Add an empty drawing as a cube inside `parentId`. Returns its id; the caller records the step. */
+  private addCube(parentId: string, name: string): string {
+    const parent = this.doc.scenes[parentId];
+    const id = randomId();
+    const size = 140;
+    const cube: ShapeEl = { ...newShape('box', this.cubeStyle()), sceneId: id, size: [size, size, size], pos: this.freeSpot(parent, size) };
+    this.doc = {
+      rootId: this.doc.rootId,
+      scenes: {
+        ...this.doc.scenes,
+        [parentId]: { ...parent, elements: [...parent.elements, cube] },
+        [id]: { id, name: uniqueName(this.doc, parentId, name), elements: [] },
+      },
+    };
+    this.idMap = null;
+    return id;
+  }
+
+  /** New empty drawing inside another one, and open it. */
+  newChild(parentId = this.currentId, name = 'untitled') {
+    if (!this.doc.scenes[parentId]) return;
+    this.commitQuiet();
+    const from = this.currentId;
+    const id = this.addCube(parentId, name);
+    this.switchScene(id);
+    this.commitQuiet();
+    this.emit();
+    this.arrive(from, parentId === from ? 'in' : 'jump');
+    this.onChange?.();
+  }
+
+  /** Open the drawing at a dotted path like `backend.api`, making any missing levels on the way. */
+  openPath(path: string) {
+    const parts = path.split('.').map(cleanName).filter(Boolean);
+    if (!parts.length) return;
+    // "root.api" is the same as "api", unless something inside the top drawing really has that name
+    const top = this.doc.scenes[this.doc.rootId];
+    if (parts.length > 1 && parts[0].toLowerCase() === top.name.toLowerCase()
+      && !childrenOf(this.doc, top.id).some((c) => c.name.toLowerCase() === parts[0].toLowerCase())) parts.shift();
+    const exact = findByPath(this.doc, parts.join('.'));
+    if (exact) { this.go(exact); return; }
+    this.commitQuiet();
+    const from = this.currentId;
+    let cur = this.doc.rootId;
+    for (const part of parts) {
+      const kid = childrenOf(this.doc, cur).find((c) => c.name.toLowerCase() === part.toLowerCase());
+      cur = kid ? kid.id : this.addCube(cur, part);
+    }
+    this.switchScene(cur);
+    this.commitQuiet();
+    this.emit();
+    this.arrive(from, 'jump');
+    this.onChange?.();
+  }
+
+  renameScene(id: string, name: string) {
+    const node = this.doc.scenes[id];
+    if (!node) return;
+    const clean = uniqueName(this.doc, parentMap(this.doc).get(id) ?? null, name, id);
+    if (clean === node.name) return;
+    this.commitQuiet();
+    this.doc = { rootId: this.doc.rootId, scenes: { ...this.doc.scenes, [id]: { ...node, name: clean } } };
+    this.commitQuiet();
+    this.emit();
+    this.onChange?.();
+  }
+
+  /** Remove a drawing (and everything nested in it) by removing its cube from the drawing above. */
+  deleteScene(id: string) {
+    const parentId = parentMap(this.doc).get(id);
+    const parent = parentId ? this.doc.scenes[parentId] : null;
+    if (!parent || !parentId) return;
+    this.commitQuiet();
+    const from = this.currentId;
+    const inside = pathIds(this.doc, from).includes(id);
+    if (inside) this.switchScene(parentId);
+    const gone = new Set(parent.elements.filter((e) => isPortal(e) && e.sceneId === id).map((e) => e.id));
+    const elements = resolveBindings(parent.elements.filter((e) => !gone.has(e.id) && !(e.type === 'text' && e.containerId && gone.has(e.containerId))));
+    this.doc = reconcile({ rootId: this.doc.rootId, scenes: { ...this.doc.scenes, [parentId]: { ...parent, elements } } });
+    this.idMap = null;
+    this.pruneSelection();
+    this.commitQuiet();
+    this.emit();
+    if (inside) this.arrive(from, 'jump');
+    this.onChange?.();
+  }
+
+  /** Move the selected things into a new cube that takes their place. */
+  nestSelection() {
+    const sel = withLabels(this.selected, this.elements);
+    const solid = sel.filter((e) => !isBoundText(e));
+    if (!solid.length) return;
+    const ids = new Set(sel.map((e) => e.id));
+    const min = new Vector3(Infinity, Infinity, Infinity), max = new Vector3(-Infinity, -Infinity, -Infinity);
+    for (const el of solid) for (const c of cornersOf(el)) { min.min(c); max.max(c); }
+    const cx = (min.x + max.x) / 2, cz = (min.z + max.z) / 2;
+    const r = (v: number) => Math.round(v * 1000) / 1000;
+    const size: Vec3 = [r(Math.max(80, (max.x - min.x) * 1.15)), r(Math.max(80, (max.y - min.y) * 1.15)), r(Math.max(80, (max.z - min.z) * 1.15))];
+    const sceneId = randomId();
+    const cube: ShapeEl = { ...newShape('box', this.cubeStyle()), sceneId, size, pos: [r(cx), r(min.y + size[1] / 2), r(cz)] };
+    // inside the cube the things stand around the origin, on the ground
+    const shift = new Vector3(-cx, -min.y, -cz), zero = new Vector3();
+    const moved = resolveBindings(sel.map((e) => transformEl(e, zero, null, 1, shift)));
+    const rest = this.elements.filter((e) => !ids.has(e.id)).map((e) => {
+      if (!isLinear(e)) return e;
+      // arrows that pointed at something now inside point at the cube instead
+      const sb = e.startBinding && ids.has(e.startBinding.elementId) ? { elementId: cube.id } : e.startBinding;
+      const eb = e.endBinding && ids.has(e.endBinding.elementId) ? { elementId: cube.id } : e.endBinding;
+      return sb === e.startBinding && eb === e.endBinding ? e : { ...e, startBinding: sb, endBinding: eb };
+    });
+    this.commitQuiet();
+    const name = uniqueName(this.doc, this.currentId, 'group');
+    this.doc = { rootId: this.doc.rootId, scenes: { ...this.doc.scenes, [sceneId]: { id: sceneId, name, elements: moved } } };
+    this.state = { ...this.state, selectedIds: [cube.id], tool: 'selection', contextMenu: null };
+    this.setElements([...rest, cube], true);
+  }
+
+  /** Take in drawings that came along with pasted or library cubes, unless they are already here. */
+  private adoptScenes(nodes: SceneNode[] | undefined) {
+    if (!Array.isArray(nodes) || !nodes.length) return;
+    const scenes = { ...this.doc.scenes };
+    let added = false;
+    for (const n of nodes) {
+      if (!n || typeof n.id !== 'string' || scenes[n.id]) continue;
+      scenes[n.id] = { id: n.id, name: cleanName(String(n.name ?? '')) || 'untitled', elements: resolveBindings(sanitizeElements(n.elements ?? [])) };
+      added = true;
+    }
+    if (added) this.doc = { rootId: this.doc.rootId, scenes };
+  }
+
+  /** Something the editor is asked to do from outside the page (a host keyboard shortcut). */
+  runCommand(name: string) {
+    if (name === 'lookup') this.setState({ dialog: 'lookup', menuOpen: false, contextMenu: null });
+    else if (name === 'up') this.goUp();
+    else if (name === 'down') this.goDown();
   }
 
   // ---------- tools and selection ----------
@@ -402,7 +685,7 @@ export class Editor {
     if (!els.length) return null;
     const files: Record<string, FileData> = {};
     for (const el of els) if (el.type === 'image' && this.files[el.fileId]) files[el.fileId] = this.files[el.fileId];
-    this.clipboard = JSON.stringify({ type: 'cubidraw/clipboard', elements: els, files });
+    this.clipboard = JSON.stringify({ type: 'cubidraw/clipboard', elements: els, files, scenes: scenesUnder(this.doc, els) });
     return this.clipboard;
   }
 
@@ -410,9 +693,10 @@ export class Editor {
   paste(text: string | null, at?: Vector3) {
     const raw = text ?? this.clipboard;
     if (!raw) return;
-    let data: { type?: string; elements?: El[]; files?: Record<string, FileData> } | null = null;
+    let data: { type?: string; elements?: El[]; files?: Record<string, FileData>; scenes?: SceneNode[] } | null = null;
     try { data = JSON.parse(raw); } catch { data = null; }
     if (data && (data.type === 'cubidraw/clipboard' || data.type === 'cubidraw') && Array.isArray(data.elements)) {
+      this.adoptScenes(data.scenes);
       this.insertElements(sanitizeElements(data.elements), data.files ?? {}, at, at ? 'center' : 'offset');
       return;
     }
@@ -488,29 +772,61 @@ export class Editor {
   // ---------- scene ----------
 
   serialize(): SceneFile {
-    const used = new Set(this.elements.filter((e) => e.type === 'image').map((e) => (e as ImageEl).fileId));
+    const doc = this.doc;
+    const root = doc.scenes[doc.rootId];
+    const nested = Object.values(doc.scenes).filter((n) => n.id !== doc.rootId);
     const files: Record<string, FileData> = {};
-    for (const id of used) if (this.files[id]) files[id] = this.files[id];
-    return {
+    for (const node of Object.values(doc.scenes)) {
+      for (const e of node.elements) if (e.type === 'image' && this.files[(e as ImageEl).fileId]) files[(e as ImageEl).fileId] = this.files[(e as ImageEl).fileId];
+    }
+    const camera = this.renderer?.getCamera();
+    const out: SceneFile = {
       type: 'cubidraw',
-      version: 1,
+      version: nested.length ? 2 : 1,
       source: APP_NAME,
-      elements: this.elements,
+      elements: root.elements,
       appState: {
         viewBackgroundColor: this.state.viewBackgroundColor,
         gridOn: this.state.gridOn,
-        camera: this.renderer?.getCamera(),
+        camera,
       },
       files,
     };
+    if (root.name !== ROOT_NAME) out.name = root.name;
+    if (nested.length) {
+      // a file with a single drawing stays exactly as it always was; the rest is only written when it is used
+      out.rootId = doc.rootId;
+      out.currentId = this.currentId;
+      out.scenes = nested;
+      const cameras: Record<string, CameraState> = {};
+      for (const id of Object.keys(doc.scenes)) if (this.cameras[id]) cameras[id] = this.cameras[id];
+      if (camera) cameras[this.currentId] = camera;
+      out.cameras = cameras;
+    }
+    return out;
+  }
+
+  /** Build the tree of drawings from what a file holds. */
+  private docFromFile(data: Partial<SceneFile> | null): Doc {
+    const rootId = typeof data?.rootId === 'string' && data.rootId ? data.rootId : randomId();
+    const scenes: Record<string, SceneNode> = {
+      [rootId]: { id: rootId, name: cleanName(String(data?.name ?? '')) || ROOT_NAME, elements: resolveBindings(sanitizeElements(data?.elements ?? [])) },
+    };
+    for (const n of Array.isArray(data?.scenes) ? data!.scenes! : []) {
+      if (!n || typeof n.id !== 'string' || scenes[n.id]) continue;
+      scenes[n.id] = { id: n.id, name: cleanName(String(n.name ?? '')) || 'untitled', elements: resolveBindings(sanitizeElements(Array.isArray(n.elements) ? n.elements : [])) };
+    }
+    return reconcile({ rootId, scenes });
   }
 
   loadScene(data: Partial<SceneFile> | null, opts: { keepCamera?: boolean } = {}) {
-    const els = sanitizeElements(data?.elements ?? []);
-    this.elements = resolveBindings(els);
+    this.doc = this.docFromFile(data);
+    this.currentId = typeof data?.currentId === 'string' && this.doc.scenes[data.currentId] ? data.currentId : this.doc.rootId;
+    this.cameras = data?.cameras && typeof data.cameras === 'object' ? { ...data.cameras } : {};
     this.files = data?.files && typeof data.files === 'object' ? { ...data.files } : {};
     this.idMap = null;
-    this.committed = this.elements;
+    this.committed = this.doc;
+    this.committedAt = this.currentId;
     this.undoStack = [];
     this.redoStack = [];
     this.state = {
@@ -529,12 +845,19 @@ export class Editor {
 
   /** Replace the scene with a new version of the same file, keeping the view and undo history. */
   replaceScene(data: Partial<SceneFile> | null) {
-    const els = resolveBindings(sanitizeElements(data?.elements ?? []));
     this.commitQuiet();
-    this.undoStack.push(this.elements);
+    const doc = this.docFromFile(data);
+    // stay in the same drawing when the new version still has it
+    const at = doc.scenes[this.currentId] ? this.currentId : typeof data?.currentId === 'string' && doc.scenes[data.currentId] ? data.currentId : doc.rootId;
+    this.undoStack.push({ before: this.committed, beforeAt: this.committedAt, after: doc, afterAt: at });
     this.redoStack = [];
-    this.elements = els;
-    this.committed = els;
+    this.doc = doc;
+    this.committed = doc;
+    if (at !== this.currentId) {
+      this.currentId = at;
+      this.state = { ...this.state, selectedIds: [] };
+    }
+    this.committedAt = at;
     this.idMap = null;
     this.files = data?.files && typeof data.files === 'object' ? { ...data.files } : {};
     this.pruneSelection();
@@ -549,7 +872,6 @@ export class Editor {
   resetScene() {
     this.state = { ...this.state, selectedIds: [], dialog: null, viewBackgroundColor: '#ffffff' };
     this.setElements([], true);
-    this.files = {};
   }
 
   // ---------- library ----------
@@ -560,13 +882,16 @@ export class Editor {
     const files: Record<string, FileData> = {};
     for (const el of els) if (el.type === 'image' && this.files[el.fileId]) files[el.fileId] = this.files[el.fileId];
     const thumb = this.renderer.thumbnail(new Set(els.map((e) => e.id)));
-    const item: LibraryItem = { id: randomId(), name: `Item ${this.library.length + 1}`, elements: els, files, thumb };
+    const scenes = scenesUnder(this.doc, els);
+    for (const n of scenes) for (const e of n.elements) if (e.type === 'image' && this.files[e.fileId]) files[e.fileId] = this.files[e.fileId];
+    const item: LibraryItem = { id: randomId(), name: `Item ${this.library.length + 1}`, elements: els, files, thumb, scenes };
     this.library = [item, ...this.library];
     this.setState({ libraryOpen: true });
     this.onLibraryChange?.();
   }
 
   insertLibraryItem(item: LibraryItem) {
+    this.adoptScenes(item.scenes);
     this.insertElements(sanitizeElements(item.elements), item.files ?? {}, undefined, 'ground');
   }
 

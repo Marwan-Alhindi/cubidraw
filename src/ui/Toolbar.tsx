@@ -1,13 +1,14 @@
 import {
   IconArrowNarrowRight, IconBooks, IconCircle, IconCube, IconCylinder, IconDiamond, IconEraser, IconHandStop, IconLine,
   IconLock, IconLockOpen, IconOctahedron, IconPencil, IconPhoto, IconPointer, IconPointerBolt, IconShare, IconSphere,
-  IconSquare, IconTriangleSquareCircle, IconTypography,
+  IconPackage, IconSquare, IconTriangleSquareCircle, IconTypography,
 } from '@tabler/icons-react';
 import { useState, type ReactNode } from 'react';
 import type { Editor } from '../editor/editor';
-import type { ToolType } from '../editor/types';
+import { type ToolType, isPortal } from '../editor/types';
 import type { Host } from '../host';
 import { MainMenu } from './Chrome';
+import { NavBar } from './Nav';
 
 /** Keep keyboard focus on the canvas when toolbar buttons are clicked. */
 export const noFocus = (e: React.MouseEvent) => e.preventDefault();
@@ -52,8 +53,10 @@ function hintFor(ed: Editor): string {
     case 'text': return 'Click to place text, or click a shape to label it';
     case 'eraser': return 'Drag across things to erase them';
     case 'laser': return 'Drag to point at things. Nothing is drawn';
+    case 'portal': return 'Drag out a cube that holds its own drawing. Double-click it afterwards to go inside';
     case 'hand': return 'Drag to pan. Right-drag or Alt + scroll to orbit';
     default:
+      if (ed.selected.length === 1 && isPortal(ed.selected[0])) return 'This cube holds a drawing. Double-click it, or press Enter, to go inside';
       if (s.selectedIds.length) return 'Drag to move: it snaps beside other shapes and climbs on top of them. Shift-drag lifts. Hold Ctrl/Cmd to move freely';
       return 'Right-drag or Alt + scroll to orbit. Scroll to pan. Ctrl/Cmd + scroll or pinch to zoom';
   }
@@ -81,7 +84,10 @@ export function TopBar({ ed, host }: { ed: Editor; host: Host }) {
   );
   return (
     <div className="cd-top">
-      <MainMenu ed={ed} host={host} />
+      <div className="cd-top-left">
+        <MainMenu ed={ed} host={host} />
+        <NavBar ed={ed} />
+      </div>
       <div className="cd-top-mid">
         <div className="cd-island cd-toolbar">
           <button
@@ -103,17 +109,20 @@ export function TopBar({ ed, host }: { ed: Editor; host: Host }) {
           <div className="cd-divider" />
           <div className="cd-more">
             <button
-              className={`cd-btn ${more || s.tool === 'cylinder' || s.tool === 'laser' ? 'active' : ''}`}
+              className={`cd-btn ${more || s.tool === 'cylinder' || s.tool === 'laser' || s.tool === 'portal' ? 'active' : ''}`}
               title="More tools"
               onMouseDown={noFocus}
               onClick={() => setMore(!more)}
             >
-              {s.tool === 'cylinder' ? <IconCylinder /> : s.tool === 'laser' ? <IconPointerBolt /> : <IconTriangleSquareCircle />}
+              {s.tool === 'cylinder' ? <IconCylinder /> : s.tool === 'laser' ? <IconPointerBolt /> : s.tool === 'portal' ? <IconPackage /> : <IconTriangleSquareCircle />}
             </button>
             {more && (
               <div className="cd-island cd-popover">
                 <button className="cd-item" onMouseDown={noFocus} onClick={() => pick('cylinder')}>
                   <IconCylinder /> Cylinder <span className="cd-short">C</span>
+                </button>
+                <button className="cd-item" onMouseDown={noFocus} onClick={() => pick('portal')}>
+                  <IconPackage /> Cube with a drawing inside <span className="cd-short">N</span>
                 </button>
                 <button className="cd-item" onMouseDown={noFocus} onClick={() => pick('laser')}>
                   <IconPointerBolt /> Laser pointer <span className="cd-short">K</span>

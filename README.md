@@ -37,6 +37,19 @@ npm run deploy   # builds dist/ and pushes it to the gh-pages branch
 
 On a normal web host the **Share** button makes a link that carries the whole drawing after the `#`, so nothing is uploaded and no server is needed. Drawings autosave in the browser (localStorage) and can be saved to and opened from `.cubidraw` files.
 
+## Drawings inside drawings
+
+One file can hold a whole tree of drawings, in the spirit of Dendron's note hierarchies.
+
+- A drawing sits inside its parent as a **cube** with its name on top and a live miniature of its contents inside. Double-click the cube (or press Enter, or use its "Open" button) to go in.
+- **Up** goes back out (`Ctrl/Cmd + Shift + ↑`). At the top level the same button reads **Shrink**: the whole drawing becomes a cube inside a new, bigger drawing. Undo brings it back.
+- **Lookup** (`Ctrl/Cmd + L`): type a dotted path such as `backend.api` to jump there. If it does not exist it is created, along with any missing levels above it. It opens with the current path filled in, so typing `.name` makes a drawing inside the one you are in.
+- The **tree button** next to the menu lists every drawing; from there you can open, add, rename and delete them. The breadcrumb beside it shows where you are (double-click the last part to rename).
+- `N` draws a new cube by hand, and "Put inside a new cube" in the right-click menu moves the selected shapes into one. Arrows can attach to cubes like to any other shape.
+- Copying or duplicating a cube copies everything inside it. Deleting a cube deletes what is inside (undo restores it).
+
+A file with a single drawing is saved exactly as before; the nested drawings are only written when there are any.
+
 ## How it maps to a 2D whiteboard
 
 | 2D | Here |
@@ -73,8 +86,9 @@ The script checks each step (shape drawn, arrow attached, label created) and sto
 - `src/editor/renderer.ts`: Three.js scene, orbit camera, grid, PNG export.
 - `src/editor/interaction.ts`: tools, selection handles, text editing, keyboard and clipboard.
 - `src/editor/editor.ts`: the store (elements, undo/redo, actions).
+- `src/editor/doc.ts`: the tree of drawings in a file (paths, parents, copying and cleaning up nested drawings).
 - `src/host.ts`: loading and saving for each host (web page, editor extension, sandboxed page).
-- `src/ui/`: React toolbar, panels, menus and dialogs.
+- `src/ui/`: React toolbar, panels, menus and dialogs (`Nav.tsx` has the breadcrumb, tree and lookup).
 - `extension/`: the VS Code / Cursor custom editor that wraps the web bundle.
 
 ## Not built yet

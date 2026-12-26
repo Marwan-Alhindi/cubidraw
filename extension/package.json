@@ -2,7 +2,7 @@
   "name": "cubidraw",
   "displayName": "Cubidraw",
   "description": "A hand-drawn style 3D whiteboard. Sketch boxes, spheres, arrows and text in 3D, right inside the editor.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "cubidraw",
   "private": true,
   "engines": {
@@ -44,6 +44,11 @@
         "title": "New File (3D drawing)"
       },
       {
+        "command": "cubidraw.lookup",
+        "category": "Cubidraw",
+        "title": "Look Up Drawing (jump to or create a nested drawing)"
+      },
+      {
         "command": "cubidraw.noop",
         "category": "Cubidraw",
         "title": "Prevent Default"
@@ -66,6 +71,12 @@
         "command": "cubidraw.noop",
         "key": "ctrl+shift+z",
         "when": "activeCustomEditorId == 'cubidraw.editor'"
+      },
+      {
+        "command": "cubidraw.lookup",
+        "key": "ctrl+l",
+        "mac": "cmd+l",
+        "when": "activeCustomEditorId == 'cubidraw.editor'"
       }
     ],
     "menus": {
@@ -78,6 +89,10 @@
         {
           "command": "cubidraw.noop",
           "when": "false"
+        },
+        {
+          "command": "cubidraw.lookup",
+          "when": "activeCustomEditorId == 'cubidraw.editor'"
         }
       ]
     },

@@ -1,7 +1,7 @@
 import {
   IconAlignCenter, IconAlignLeft, IconAlignRight, IconBooks, IconCode, IconCopy, IconLayoutAlignCenter,
   IconLayoutAlignLeft, IconLayoutAlignRight, IconLetterCase, IconPencil, IconStack2, IconStackBack, IconStackFront,
-  IconStackPop, IconTrash,
+  IconDoorEnter, IconStackPop, IconTrash,
 } from '@tabler/icons-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Euler } from 'three';
@@ -11,7 +11,7 @@ import { qt } from '../editor/elements';
 import {
   type Arrowhead, type El, type FillStyle, type FontFamily, type ImageEl, type ItemStyle, type LinearEl, type StrokeStyle,
   type TextAlign, type TextEl,
-  hasPoints, isBoundText, isFlatType, isLinear, isShape,
+  hasPoints, isBoundText, isFlatType, isLinear, isPortal, isShape,
 } from '../editor/types';
 import { noFocus } from './Toolbar';
 
@@ -106,6 +106,25 @@ function Num({ value, onCommit, label }: { value: number; onCommit: (v: number) 
       onKeyDown={(e) => {
         if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
       }}
+    />
+  );
+}
+
+/** The name of the drawing a cube holds; editing it renames the drawing. */
+function CubeName({ ed, sceneId }: { ed: Editor; sceneId: string }) {
+  const name = ed.doc.scenes[sceneId]?.name ?? '';
+  const [text, setText] = useState(name);
+  useEffect(() => setText(name), [name]);
+  return (
+    <input
+      className="cd-num"
+      style={{ height: 29, fontFamily: 'inherit', fontSize: 13 }}
+      value={text}
+      aria-label="Name of the drawing inside"
+      spellCheck={false}
+      onChange={(e) => setText(e.target.value)}
+      onBlur={() => { if (text.trim() && text !== name) ed.renameScene(sceneId, text); else setText(name); }}
+      onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
     />
   );
 }
@@ -310,6 +329,14 @@ export function Panel({ ed }: { ed: Editor }) {
               { value: false, title: 'Fixed in space (can be rotated)', icon: ICON.pin },
             ]}
           />
+        </Section>
+      )}
+      {single && isPortal(single) && (
+        <Section title="Drawing inside this cube">
+          <CubeName key={single.sceneId} ed={ed} sceneId={single.sceneId} />
+          <button className="cd-pill primary" style={{ width: '100%', marginTop: 7, justifyContent: 'center' }} onMouseDown={noFocus} onClick={() => ed.go(single.sceneId)}>
+            <IconDoorEnter /> Go inside
+          </button>
         </Section>
       )}
       <Section title="Opacity">

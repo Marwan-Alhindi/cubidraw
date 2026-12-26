@@ -2,10 +2,12 @@ import {
   IconArrowBackUp, IconArrowForwardUp, IconBooks, IconClipboard, IconCopy, IconDeviceFloppy, IconFocusCentered,
   IconFolderOpen, IconGridDots, IconHelp, IconHome, IconMagnet, IconMenu2, IconMinus, IconMoon, IconPhotoDown,
   IconPlus, IconScissors, IconStack2, IconStackPop, IconSun, IconTarget, IconTrash, IconX, IconBoxMultiple, IconZoomScan,
+  IconArrowUp, IconBinaryTree, IconDoorEnter, IconPackage, IconSearch,
 } from '@tabler/icons-react';
 import { useEffect, useRef } from 'react';
 import { APP_NAME, AXIS_COLORS, CANVAS_COLORS } from '../editor/constants';
 import type { Editor } from '../editor/editor';
+import { isPortal } from '../editor/types';
 import type { Host } from '../host';
 import { noFocus } from './Toolbar';
 
@@ -58,6 +60,12 @@ export function MainMenu({ ed, host }: { ed: Editor; host: Host }) {
           )}
           <button className="cd-item" onClick={run(() => ed.setState({ dialog: 'export' }))}>
             <IconPhotoDown /> Export image <span className="cd-short">{MOD}+Shift+E</span>
+          </button>
+          <button className="cd-item" onClick={run(() => ed.runCommand('lookup'))}>
+            <IconSearch /> Look up a drawing <span className="cd-short">{MOD}+L</span>
+          </button>
+          <button className="cd-item" onClick={run(() => ed.setState({ treeOpen: !s.treeOpen }))}>
+            <IconBinaryTree /> {s.treeOpen ? 'Hide the list of drawings' : 'Show all drawings'}
           </button>
           <button className="cd-item" onClick={run(() => ed.setState({ dialog: 'help' }))}>
             <IconHelp /> Help and shortcuts <span className="cd-short">?</span>
@@ -252,6 +260,10 @@ export function ContextMenu({ ed }: { ed: Editor }) {
       <button className="cd-item" onClick={run(() => void pasteClipboard(ed))}><IconClipboard /> Paste <span className="cd-short">{MOD}+V</span></button>
       {sel.length > 0 ? (
         <>
+          {sel.length === 1 && isPortal(sel[0]) && (
+            <button className="cd-item" onClick={run(() => ed.goDown())}><IconDoorEnter /> Go inside <span className="cd-short">Enter</span></button>
+          )}
+          <button className="cd-item" onClick={run(() => ed.nestSelection())}><IconPackage /> Put inside a new cube</button>
           <button className="cd-item" onClick={run(() => ed.duplicateSelected())}><IconBoxMultiple /> Duplicate <span className="cd-short">{MOD}+D</span></button>
           {sel.length > 1 && <button className="cd-item" onClick={run(() => ed.groupSelected())}><IconStack2 /> Group <span className="cd-short">{MOD}+G</span></button>}
           {sel.some((e) => e.groupIds.length > 0) && <button className="cd-item" onClick={run(() => ed.ungroupSelected())}><IconStackPop /> Ungroup</button>}
@@ -263,6 +275,10 @@ export function ContextMenu({ ed }: { ed: Editor }) {
       ) : (
         <>
           <button className="cd-item" onClick={run(() => ed.selectAll())}><IconBoxMultiple /> Select all <span className="cd-short">{MOD}+A</span></button>
+          <button className="cd-item" onClick={run(() => ed.goUp())}>
+            {ed.isTop ? <IconPackage /> : <IconArrowUp />} {ed.isTop ? 'Shrink this drawing into a cube' : 'Up one level'}
+          </button>
+          <button className="cd-item" onClick={run(() => ed.runCommand('lookup'))}><IconSearch /> Look up a drawing <span className="cd-short">{MOD}+L</span></button>
           <div className="cd-sep" />
           <button className="cd-item" onClick={run(() => ed.setState({ gridOn: !ed.state.gridOn }))}><IconGridDots /> {ed.state.gridOn ? 'Hide grid' : 'Show grid'}</button>
           <button className="cd-item" onClick={run(() => ed.renderer?.zoomToFit())}><IconZoomScan /> Zoom to fit</button>

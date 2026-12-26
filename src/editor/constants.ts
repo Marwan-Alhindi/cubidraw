@@ -60,6 +60,7 @@ export const TOOL_KEYS: Record<string, ToolType> = {
   '9': 'image',
   e: 'eraser', '0': 'eraser',
   c: 'cylinder',
+  n: 'portal',
   k: 'laser',
 };
 
