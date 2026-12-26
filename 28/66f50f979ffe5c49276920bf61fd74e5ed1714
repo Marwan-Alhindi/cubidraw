@@ -1,0 +1,31 @@
+src/analytics.ts
+  s_6dad391027d856::t_694b51ab3af256 1-47
+src/main.tsx
+  s_6dad391027d856::t_ad120fc7f8a2de 3,10-12
+src/ui/Dialogs.tsx
+  s_6dad391027d856::t_ad120fc7f8a2de 4,99-103,116,122,175
+README.md
+  s_6dad391027d856::t_ad120fc7f8a2de 40-43
+src/ui/App.tsx
+  s_6dad391027d856::t_ad120fc7f8a2de 31
+src/editor/editor.ts
+  s_6dad391027d856::t_ad120fc7f8a2de 106-107,188-206,209,362,543-546
+src/editor/constants.ts
+  s_6dad391027d856::t_ad120fc7f8a2de 44-50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2866f50f979ffe5c49276920bf61fd74e5ed1714",
+  "prompts": {},
+  "sessions": {
+    "s_6dad391027d856": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "fe19c0db-b75d-422e-a0f4-4607792b8677",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Marwan-Alhindi <mfhmarwin@gmail.com>"
+    }
+  }
+}
