@@ -1,0 +1,69 @@
+src/ui/Panel.tsx
+  s_6dad391027d856::t_ccf64d61463a0a 4,14,113-131,334-339
+  s_6dad391027d856::t_5e4102d0bbb976 340-341
+src/ui/App.tsx
+  s_6dad391027d856::t_ccf64d61463a0a 9,45,47,51-56,58
+src/ui/Toolbar.tsx
+  s_6dad391027d856::t_ccf64d61463a0a 4,8,11,56,59,87-90,112,117,124-125
+  s_6dad391027d856::t_58b8ea1df5e0a9 126
+src/host.ts
+  s_6dad391027d856::t_5f0146bd86c1b8 172-173,210,224-226
+src/editor/interaction.ts
+  s_6dad391027d856::t_ecf5b85c414348 10,16,44,137,344-346,462-466,475-479,740-741,966,994-998,1162,1277,1357-1363,1388-1389,1408,1781-1791,1834
+src/editor/types.ts
+  s_6dad391027d856::t_1e1a5a999f2f6b 9-10,45-46,113,133-134,145-157,160,162,170-178,187-188,194-195
+extension/src/extension.ts
+  s_6dad391027d856::t_5f0146bd86c1b8 7-9,12-15,59-63,70-73
+src/styles.css
+  s_6dad391027d856::t_ccf64d61463a0a 46-49,153-203
+  s_6dad391027d856::t_1407079d5f6587 204
+src/ui/Chrome.tsx
+  s_6dad391027d856::t_ccf64d61463a0a 5,10,64-69,263-266,278-281
+examples/nested.cubidraw
+  s_6dad391027d856::t_13916e86559874 1-207,211-234,236-978
+  s_6dad391027d856::t_c482725f24ea7c 208-210,235
+README.md
+  s_6dad391027d856::t_13916e86559874 40-52,89
+  s_5f9f43f3528bb8::t_b31e43d224c5d3 91
+src/editor/editor.ts
+  s_6dad391027d856::t_c88ee52767bfff 5-8,14-16,20-29,52,86-91,104-105,114-117,119-129,167-168,170-171,187-188,190-191,195,197,202,208-211,216-219,243-255,257-258,260,277-422,427-466,469,471,475-524,688,696,699,775-777,779-783,785,787,791,795-819,823-825,828-829,849-852,854-860,885-887,894
+  s_6dad391027d856::t_ccf64d61463a0a 423-426
+src/editor/constants.ts
+  s_6dad391027d856::t_ecf5b85c414348 63
+src/editor/doc.ts
+  s_6dad391027d856::t_b673f973147c31 1-198
+src/ui/Nav.tsx
+  s_6dad391027d856::t_ccf64d61463a0a 7,207
+  s_6dad391027d856::t_2ad0a180946bf0 1-6,8-206,208-239
+src/ui/Dialogs.tsx
+  s_6dad391027d856::t_ccf64d61463a0a 6,49-58,200
+extension/package.json
+  s_6dad391027d856::t_5f0146bd86c1b8 5,46-50,74-79,92-95
+src/editor/renderer.ts
+  s_6dad391027d856::t_fcfd85fe5a60a3 7,15-16,127-128,130,193-197,202-227,272-275,393-406,541-548,550-551,553,557,560,568,575-576,593,650-654,667,704-725,728-747,817-818,820,849,1016-1031,1034-1057,1059,1089
+  s_6dad391027d856::t_2298dbd94bcc37 819,1032-1033
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9297722d36cc8ba08bbe15b1c86656eec16ce541",
+  "prompts": {},
+  "sessions": {
+    "s_5f9f43f3528bb8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e2266678-878b-42c7-b6ee-7fbe18530e4c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Marwan-Alhindi <mfhmarwin@gmail.com>"
+    },
+    "s_6dad391027d856": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "fe19c0db-b75d-422e-a0f4-4607792b8677",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Marwan-Alhindi <mfhmarwin@gmail.com>"
+    }
+  }
+}
