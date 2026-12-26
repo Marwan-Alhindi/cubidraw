@@ -41,6 +41,13 @@ export const LINE_HEIGHT = 1.25;
 
 export const GRID_SIZE = 20;
 
+/** Anonymous visit counting, switched on only when the app runs at this address (the official public site). */
+export const ANALYTICS = {
+  host: 'marwan-alhindi.github.io',
+  endpoint: 'https://marwanzzzzzzzzz.goatcounter.com/count',
+  script: 'https://gc.zgo.at/count.js',
+};
+
 /** Each solid shape tool and its flat counterpart. */
 export const FLAT_OF: Partial<Record<ToolType, ToolType>> = { box: 'rectangle', diamond: 'rhombus', ellipsoid: 'ellipse' };
 export const SOLID_OF: Partial<Record<ToolType, ToolType>> = { rectangle: 'box', rhombus: 'diamond', ellipse: 'ellipsoid' };

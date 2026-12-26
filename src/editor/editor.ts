@@ -103,6 +103,8 @@ export class Editor {
   onChange: (() => void) | null = null;
   /** Called after moving to another drawing, which changes what is on screen but not the drawings. */
   onViewChange: (() => void) | null = null;
+  /** Called with the name of a feature when it gets used (for anonymous usage counts on the public site). */
+  onUsage: ((name: string) => void) | null = null;
   onLibraryChange: (() => void) | null = null;
   onPrefChange: (() => void) | null = null;
   openImagePicker: () => void = () => {};
@@ -183,8 +185,28 @@ export class Editor {
     if (kept.length !== ids.length) this.state = { ...this.state, selectedIds: kept };
   }
 
+  /** Work out which kinds of thing an edit added, for the usage counts. Nothing about their content. */
+  private noteUsage() {
+    if (!this.onUsage) return;
+    const before = this.committed.scenes[this.currentId]?.elements ?? EMPTY;
+    const after = this.elements;
+    if (after !== before && after.length > before.length) {
+      const had = new Set(before.map((e) => e.id));
+      for (const e of after) {
+        if (had.has(e.id)) continue;
+        const kind = isPortal(e) ? 'cube'
+          : isShape(e) ? (isFlatType(e.type) ? 'shape-2d' : 'shape-3d')
+          : e.type === 'text' ? (e.containerId ? 'label' : 'text')
+          : e.type === 'freedraw' ? 'draw' : e.type;
+        this.onUsage(kind);
+      }
+    }
+    if (Object.keys(this.doc.scenes).length > Object.keys(this.committed.scenes).length) this.onUsage('nested-drawing');
+  }
+
   private commitQuiet() {
     if (this.doc === this.committed) return;
+    this.noteUsage();
     this.undoStack.push({ before: this.committed, beforeAt: this.committedAt, after: this.doc, afterAt: this.currentId });
     if (this.undoStack.length > 300) this.undoStack.shift();
     this.committed = this.doc;
@@ -337,6 +359,7 @@ export class Editor {
     const pm = parentMap(this.doc);
     const how = pm.get(id) === from ? 'in' : pm.get(from) === id ? 'out' : 'jump';
     const origin = how === 'in' ? this.cubeOnScreen(id) : null;
+    if (how === 'in') this.onUsage?.('enter-cube');
     this.switchScene(id);
     this.committedAt = id;
     this.emit();
@@ -517,7 +540,10 @@ export class Editor {
 
   /** Something the editor is asked to do from outside the page (a host keyboard shortcut). */
   runCommand(name: string) {
-    if (name === 'lookup') this.setState({ dialog: 'lookup', menuOpen: false, contextMenu: null });
+    if (name === 'lookup') {
+      this.onUsage?.('lookup');
+      this.setState({ dialog: 'lookup', menuOpen: false, contextMenu: null });
+    }
     else if (name === 'up') this.goUp();
     else if (name === 'down') this.goDown();
   }

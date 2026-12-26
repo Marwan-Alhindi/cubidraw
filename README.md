@@ -37,6 +37,10 @@ npm run deploy   # builds dist/ and pushes it to the gh-pages branch
 
 On a normal web host the **Share** button makes a link that carries the whole drawing after the `#`, so nothing is uploaded and no server is needed. Drawings autosave in the browser (localStorage) and can be saved to and opened from `.cubidraw` files.
 
+### Usage counts
+
+The official site (marwan-alhindi.github.io/cubidraw) counts visits and which features get used with [GoatCounter](https://www.goatcounter.com): no cookies, nothing personal, and nothing about the drawings themselves (not even the part of a share link after the `#`). Each feature is reported at most once per visit, and browsers that send "Do Not Track" are not counted. It is switched on by address in `src/editor/constants.ts` (`ANALYTICS`), so the editor extension, local dev servers and forks hosted elsewhere never report anything; change or remove that entry to use your own counter or none.
+
 ## Drawings inside drawings
 
 One file can hold a whole tree of drawings, in the spirit of Dendron's note hierarchies.

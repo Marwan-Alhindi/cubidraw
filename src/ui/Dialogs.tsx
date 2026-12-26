@@ -1,6 +1,7 @@
 import { IconCopy, IconDownload, IconX } from '@tabler/icons-react';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Editor } from '../editor/editor';
+import { analyticsOn } from '../analytics';
 import { type Host, makeShareLink } from '../host';
 import { MOD } from './Chrome';
 import { Lookup } from './Nav';
@@ -95,6 +96,11 @@ function Help({ ed }: { ed: Editor }) {
           ['Light or dark mode', 'Alt + Shift + D'],
         ])}
       </div>
+      {analyticsOn() && (
+        <p style={{ margin: '16px 0 0', color: 'var(--muted)', fontSize: 12 }}>
+          This site counts visits and which tools get used, anonymously and without cookies (GoatCounter). Your drawings never leave your browser.
+        </p>
+      )}
     </Dialog>
   );
 }
@@ -107,11 +113,13 @@ function Export({ ed, host }: { ed: Editor; host: Host }) {
   const url = useMemo(() => ed.renderer?.exportPNG({ scale, background: bg, grid }) ?? '', [ed, bg, grid, scale]);
   const canCopy = typeof ClipboardItem !== 'undefined' && !!navigator.clipboard?.write;
   const save = async () => {
+    ed.onUsage?.('export-image');
     const ok = await host.saveFile('cubidraw.png', dataUrlToBlob(url));
     setNote(ok ? '' : 'Could not save from here. Right-click the picture and choose "Save image as".');
     if (ok && host.kind === 'web') ed.setState({ dialog: null });
   };
   const copy = async () => {
+    ed.onUsage?.('export-image');
     try {
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': dataUrlToBlob(url) })]);
       ed.toast('Image copied');
@@ -164,7 +172,7 @@ function Share({ ed, host }: { ed: Editor; host: Host }) {
         {link.length > 60000 && <p style={{ marginTop: 10, color: 'var(--danger)' }}>This link is very long (pictures make it big) and some apps will cut it short. Saving to a file is safer.</p>}
         <div className="cd-actions">
           <button className="cd-pill" onClick={() => { close(); ed.saveSceneFile(); }}><IconDownload /> Save to file</button>
-          <button className="cd-pill primary" disabled={!link} onClick={() => copyText(link, 'Link copied')}><IconCopy /> Copy link</button>
+          <button className="cd-pill primary" disabled={!link} onClick={() => { ed.onUsage?.('share-link'); void copyText(link, 'Link copied'); }}><IconCopy /> Copy link</button>
         </div>
       </Dialog>
     );

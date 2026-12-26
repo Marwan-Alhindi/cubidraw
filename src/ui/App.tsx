@@ -28,6 +28,7 @@ export function App({ ed, host }: { ed: Editor; host: Host }) {
     ed.openImagePicker = () => imageInput.current?.click();
     ed.openScenePicker = () => sceneInput.current?.click();
     ed.saveSceneFile = () => {
+      ed.onUsage?.('save-file');
       const blob = new Blob([JSON.stringify(ed.serialize(), null, 2)], { type: 'application/json' });
       void host.saveFile(host.sceneFileName(), blob).then((ok) => { if (!ok) ed.toast('Saving files is not available here'); });
     };
