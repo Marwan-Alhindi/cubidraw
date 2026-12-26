@@ -1,0 +1,93 @@
+{
+  "name": "cubidraw",
+  "displayName": "Cubidraw",
+  "description": "A hand-drawn style 3D whiteboard. Sketch boxes, spheres, arrows and text in 3D, right inside the editor.",
+  "version": "0.1.0",
+  "publisher": "cubidraw",
+  "private": true,
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Visualization",
+    "Other"
+  ],
+  "keywords": [
+    "3d",
+    "whiteboard",
+    "diagram",
+    "sketch",
+    "drawing"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "cubidraw.editor",
+        "displayName": "Cubidraw",
+        "priority": "default",
+        "selector": [
+          {
+            "filenamePattern": "*.cubidraw"
+          },
+          {
+            "filenamePattern": "*.cubidraw.json"
+          }
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "command": "cubidraw.newFile",
+        "category": "Cubidraw",
+        "title": "New File (3D drawing)"
+      },
+      {
+        "command": "cubidraw.noop",
+        "category": "Cubidraw",
+        "title": "Prevent Default"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "cubidraw.noop",
+        "key": "ctrl+z",
+        "mac": "cmd+z",
+        "when": "activeCustomEditorId == 'cubidraw.editor'"
+      },
+      {
+        "command": "cubidraw.noop",
+        "key": "ctrl+y",
+        "mac": "cmd+shift+z",
+        "when": "activeCustomEditorId == 'cubidraw.editor'"
+      },
+      {
+        "command": "cubidraw.noop",
+        "key": "ctrl+shift+z",
+        "when": "activeCustomEditorId == 'cubidraw.editor'"
+      }
+    ],
+    "menus": {
+      "file/newFile": [
+        {
+          "command": "cubidraw.newFile"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "cubidraw.noop",
+          "when": "false"
+        }
+      ]
+    },
+    "languages": [
+      {
+        "id": "json",
+        "extensions": [
+          ".cubidraw"
+        ]
+      }
+    ]
+  }
+}

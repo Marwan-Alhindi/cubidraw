@@ -1,0 +1,82 @@
+# Cubidraw
+
+A hand-drawn style whiteboard in 3D. Same idea as a sketchy 2D whiteboard (boxes, arrows, text, freehand, images), but everything lives in space: you orbit around it, stack shapes on each other, and draw straight onto their faces.
+
+It runs in two places from one codebase:
+
+- **Web app**: a static site in `dist/` that works on any static host.
+- **Cursor / VS Code extension**: opens `.cubidraw` files in the same editor.
+
+## Run it
+
+```bash
+npm install
+npm run dev        # http://localhost:5173, rebuilds on save
+npm run build      # production build into dist/
+npm run typecheck
+```
+
+## Use it in Cursor or VS Code
+
+```bash
+npm run ext:package                      # builds cubidraw.vsix
+cursor --install-extension cubidraw.vsix # or: code --install-extension cubidraw.vsix
+```
+
+Then run **Cubidraw: New File (3D drawing)** from the command palette, or open any `.cubidraw` file. Drawings are plain JSON text documents, so saving, dirty markers, hot exit and git diffs all work as usual. Undo and redo inside a drawing use the editor's own history.
+
+## Put it on the web
+
+Live at **https://marwan-alhindi.github.io/cubidraw/** (GitHub Pages). To publish a new version:
+
+```bash
+npm run deploy   # builds dist/ and pushes it to the gh-pages branch
+```
+
+`dist/` is plain static files with relative paths, so it also works on Netlify, Vercel, S3 or anything similar.
+
+On a normal web host the **Share** button makes a link that carries the whole drawing after the `#`, so nothing is uploaded and no server is needed. Drawings autosave in the browser (localStorage) and can be saved to and opened from `.cubidraw` files.
+
+## How it maps to a 2D whiteboard
+
+| 2D | Here |
+| --- | --- |
+| Rectangle, diamond, ellipse | The 2D / 3D switch in the toolbar (key `F`) picks between flat shapes (rectangle, diamond, ellipse) and solids (box, octahedron, ellipsoid, plus a cylinder under "more tools") |
+| Drag to draw | Drag a footprint on the ground, or on any face of an existing shape |
+| Move | Drag along the ground; Shift-drag or the ▲▼ handle lifts |
+| Resize | Face dots resize one side, corners scale |
+| Rotate | Three coloured dots, one per axis (Shift snaps to 15°) |
+| Arrow binding | Point at a shape and it lights up with an "Attach" tag (it catches the arrow even if you are a few pixels off). Arrow ends follow the shapes they are attached to |
+| Snapping | Every tool shows what the pointer is touching before you click: the face, a corner or edge, or a ring on the ground. Dragging a shape onto another stacks it, dragging it into one leaves them touching, and pink guides show when edges or centres line up. Hold Ctrl/Cmd to move freely, Alt+S turns it off |
+| Layer order | Only matters for flat shapes that overlap in the same plane: later ones are on top, with bring to front / send to back |
+| Text | Faces the camera by default, or can be fixed in space |
+| Pan / zoom | Scroll / Ctrl or Cmd + scroll, plus right-drag or Alt + scroll to orbit |
+
+Press `?` in the app for every shortcut.
+
+## Ad video
+
+`ad/cubidraw-ad.mp4` is a 51 second, 1080p promo. It is rendered by `ad/make-ad.mjs`, which builds the app, drives it in headless Chrome with real mouse and keyboard input, and pipes each frame to ffmpeg. Only the cursor, captions and title cards are overlaid.
+
+```bash
+node ad/make-ad.mjs             # full render (about 2 minutes, needs ffmpeg and Google Chrome)
+node ad/make-ad.mjs --preview   # quick half-size render
+node ad/make-ad.mjs --part 2    # one part only (1, 2 or 3)
+```
+
+The script checks each step (shape drawn, arrow attached, label created) and stops with a message if the app stops behaving the way the storyboard expects.
+
+## Code map
+
+- `src/editor/sketch.ts`: the hand-drawn line maths (double strokes, bowing, hachure) in 3D.
+- `src/editor/shapes.ts`: geometry, outlines, hatching and ray tests for each solid.
+- `src/editor/renderer.ts`: Three.js scene, orbit camera, grid, PNG export.
+- `src/editor/interaction.ts`: tools, selection handles, text editing, keyboard and clipboard.
+- `src/editor/editor.ts`: the store (elements, undo/redo, actions).
+- `src/host.ts`: loading and saving for each host (web page, editor extension, sandboxed page).
+- `src/ui/`: React toolbar, panels, menus and dialogs.
+- `extension/`: the VS Code / Cursor custom editor that wraps the web bundle.
+
+## Not built yet
+
+Live collaboration, frames, embeds and links, element locking, flipping, SVG export, and touch gestures (pinch, two-finger orbit).

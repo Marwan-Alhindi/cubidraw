@@ -1,0 +1,10 @@
+node_modules
+dist
+extension/out
+extension/media
+*.vsix
+.DS_Store
+
+# ad video build files
+ad/.site
+ad/.preview*.mp4
