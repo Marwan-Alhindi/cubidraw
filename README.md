@@ -54,6 +54,17 @@ One file can hold a whole tree of drawings, in the spirit of Dendron's note hier
 
 A file with a single drawing is saved exactly as before; the nested drawings are only written when there are any.
 
+## Notes for the things you draw
+
+In Cursor or VS Code, a shape can have a note: a markdown file named after where the shape sits, one level per dot, the way [Dendron](https://www.dendron.so) names notes.
+
+- **Cmd/Ctrl + click** a labelled shape (or use "Make a note for it" in the right-click menu) to open its note beside the drawing. The note is made the first time, with a Dendron header and nothing else.
+- The name is the file's name, then the drawings on the way down, then the shape's label: in `hr-agents.cubidraw`, the "Read balance (HRIS)" shape inside `agents` > `leave` opens `hr-agents.agents.leave.read-balance-hris.md`. A cube is named like the drawing inside it (`hr-agents.agents.leave`).
+- Nothing gets a note until you ask for one. A shape with a note carries a small page mark, and keeps that note when it is renamed or moved; "Forget its note" in the right-click menu unties them (the file is left alone). A copy of a shape starts without a note.
+- Notes go into the Dendron vault of the workspace: the folder that the `dendron.yml` around the drawing, or in one of the open folders, names. To keep them somewhere else, set `cubidraw.notesFolder`.
+
+The web app cannot open files in an editor, so there Cmd/Ctrl + click is an ordinary click.
+
 ## How it maps to a 2D whiteboard
 
 | 2D | Here |
@@ -73,12 +84,16 @@ Press `?` in the app for every shortcut.
 
 ## Ad video
 
-`ad/cubidraw-ad.mp4` is a 51 second, 1080p promo. It is rendered by `ad/make-ad.mjs`, which builds the app, drives it in headless Chrome with real mouse and keyboard input, and pipes each frame to ffmpeg. Only the cursor, captions and title cards are overlaid.
+`ad/cubidraw-ad.mp4` is a 127 second, 1080p promo. It is rendered by `ad/make-ad.mjs`, which builds the app, drives it in headless Chrome with real mouse and keyboard input, and pipes each frame to ffmpeg. Only the cursor, captions and title cards are overlaid.
+
+The last scene shows an AI assistant writing an HR agent system (`hr-agents.cubidraw`), changing it on request, writing an org chart (`org-chart.cubidraw`), and then putting both under one drawing (`organisation.cubidraw`). The video works from its own copies of these in `ad/drawings/`, so the ones in `examples/` can be opened and changed freely. The editor window and the assistant panel in it are drawn for the video. The drawing beside them is the real app: each step rewrites the file's text and the app picks it up the way the extension does when a file changes on disk.
+
+After that comes the notes scene: Cmd + click on a shape in `hr-agents.cubidraw` opens its note beside the drawing, in a workspace with a Dendron vault. The request for the note comes from the real app; the editor window that answers it (the explorer, the note and its Dendron header) is drawn for the video.
 
 ```bash
 node ad/make-ad.mjs             # full render (about 2 minutes, needs ffmpeg and Google Chrome)
 node ad/make-ad.mjs --preview   # quick half-size render
-node ad/make-ad.mjs --part 2    # one part only (1, 2 or 3)
+node ad/make-ad.mjs --part 2    # one part only (1 to 6; 4 is the editor scene, 5 the AI assistant scene, 6 the notes scene)
 ```
 
 The script checks each step (shape drawn, arrow attached, label created) and stops with a message if the app stops behaving the way the storyboard expects.
@@ -91,9 +106,10 @@ The script checks each step (shape drawn, arrow attached, label created) and sto
 - `src/editor/interaction.ts`: tools, selection handles, text editing, keyboard and clipboard.
 - `src/editor/editor.ts`: the store (elements, undo/redo, actions).
 - `src/editor/doc.ts`: the tree of drawings in a file (paths, parents, copying and cleaning up nested drawings).
+- `src/editor/notes.ts`: the note name a shape gets from where it sits in the file.
 - `src/host.ts`: loading and saving for each host (web page, editor extension, sandboxed page).
 - `src/ui/`: React toolbar, panels, menus and dialogs (`Nav.tsx` has the breadcrumb, tree and lookup).
-- `extension/`: the VS Code / Cursor custom editor that wraps the web bundle.
+- `extension/`: the VS Code / Cursor custom editor that wraps the web bundle (`notes.ts` finds the Dendron vault and writes new notes).
 
 ## Not built yet
 
