@@ -7,6 +7,7 @@ import {
 import {
   cloneElements, cornersOf, expandGroups, newShape, qt, resizeAxis, resolveBindings, toQuat, toVec3, transformEl, v3, withLabels,
 } from './elements';
+import { noteFor } from './notes';
 import { randomId } from './random';
 import type { Renderer } from './renderer';
 import { measureText } from './text';
@@ -92,6 +93,10 @@ export class Editor {
   confirmRequest: ConfirmRequest | null = null;
   /** False where the host app owns Cmd+S / Cmd+O (the editor extension). */
   fileKeys = true;
+  /** The name the file goes by in note names. Set where notes can be opened (the editor extension), null elsewhere. */
+  noteRoot: string | null = null;
+  /** Asks the host to open a note by name, making it first when there is none yet. */
+  onOpenNote: ((name: string, title: string) => void) | null = null;
   files: Record<string, FileData> = {};
   library: LibraryItem[] = [];
   state: AppState = initialState();
@@ -546,6 +551,41 @@ export class Editor {
     }
     else if (name === 'up') this.goUp();
     else if (name === 'down') this.goDown();
+  }
+
+  // ---------- notes ----------
+
+  get canNote() { return this.noteRoot !== null && !!this.onOpenNote; }
+
+  /**
+   * Open the note of a shape. The first time, the note is named after where the shape sits
+   * (file, drawings on the way down, its label), and the shape keeps that name from then on.
+   */
+  openNote(id: string) {
+    const el = this.byId(id);
+    if (!el || !isShape(el) || this.noteRoot === null || !this.onOpenNote) return;
+    const made = noteFor(this.doc, this.currentId, el, this.elements, this.noteRoot);
+    let name = el.note;
+    if (!name) {
+      if (!made) {
+        this.toast(isPortal(el) ? 'Name the drawing first: its note is named after it' : 'Label it first: its note is named after the label');
+        return;
+      }
+      name = made.name;
+      this.updateElement(el.id, { note: name } as Partial<El>);
+    }
+    this.onOpenNote(name, made?.title ?? name.slice(name.lastIndexOf('.') + 1));
+  }
+
+  /** Cut the tie between a shape and its note. The note itself stays where it is. */
+  forgetNote(id: string) {
+    if (!this.byId(id)?.note) return;
+    this.setElements(this.elements.map((el) => {
+      if (el.id !== id) return el;
+      const next = { ...el };
+      delete next.note;
+      return next;
+    }), true);
   }
 
   // ---------- tools and selection ----------

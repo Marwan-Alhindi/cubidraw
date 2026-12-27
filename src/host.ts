@@ -207,7 +207,7 @@ function vscodeHost(ed: Editor, vs: VsCodeApi): Host {
   }, 250);
 
   window.addEventListener('message', (ev: MessageEvent) => {
-    const m = ev.data as { type?: string; text?: string; theme?: string; library?: LibraryItem[]; name?: string };
+    const m = ev.data as { type?: string; text?: string; theme?: string; library?: LibraryItem[]; name?: string; file?: string };
     if (!m || typeof m !== 'object') return;
     if (typeof m.text === 'string') m.text = m.text.replace(/\r\n/g, '\n');
     if (m.type === 'init') {
@@ -217,6 +217,14 @@ function vscodeHost(ed: Editor, vs: VsCodeApi): Host {
       else ed.toast('This file is not a Cubidraw drawing');
       if (m.theme === 'dark' || m.theme === 'light') ed.setState({ theme: m.theme });
       if (Array.isArray(m.library)) ed.setLibrary(m.library);
+      if (typeof m.file === 'string') {
+        // the editor can open notes: they are named after this file, and it makes them when needed
+        ed.noteRoot = m.file;
+        ed.onOpenNote = (note, title) => {
+          push.flush(); // the drawing remembers the note before the editor moves on to it
+          vs.postMessage({ type: 'open-note', note, title });
+        };
+      }
       ed.onChange = push;
       ed.onPrefChange = () => vs.postMessage({ type: 'prefs', theme: ed.state.theme });
       ed.onLibraryChange = () => vs.postMessage({ type: 'library', items: ed.library });

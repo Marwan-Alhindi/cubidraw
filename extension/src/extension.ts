@@ -1,5 +1,7 @@
 // VS Code / Cursor extension: opens .cubidraw files in the Cubidraw 3D editor (a webview running the web app).
+import * as path from 'node:path';
 import * as vscode from 'vscode';
+import { ensureNote, findNotesFolder, isDir, validNoteName } from './notes';
 
 const VIEW_TYPE = 'cubidraw.editor';
 const unix = (s: string) => s.replace(/\r\n/g, '\n');
@@ -24,6 +26,49 @@ export function activate(context: vscode.ExtensionContext) {
 }
 
 export function deactivate() {}
+
+/** The name a drawing goes by in note names: its file name without the ending. */
+const fileNameOf = (document: vscode.TextDocument) => path.posix.basename(document.uri.path).replace(/\.cubidraw(\.json)?$/i, '');
+
+/** The folder notes are kept in: the one in the settings, or the vault of the Dendron workspace around the drawing or among the open folders. */
+async function notesFolder(document: vscode.TextDocument): Promise<string | null> {
+  const config = vscode.workspace.getConfiguration('cubidraw');
+  const folders = (vscode.workspace.workspaceFolders ?? []).filter((f) => f.uri.scheme === 'file').map((f) => f.uri.fsPath);
+  const chosen = (config.get<string>('notesFolder') ?? '').trim();
+  if (chosen) {
+    const abs = path.isAbsolute(chosen) ? chosen : path.resolve(folders[0] ?? '', chosen);
+    if (isDir(abs)) return abs;
+    void vscode.window.showWarningMessage(`Cubidraw: the notes folder "${chosen}" (setting cubidraw.notesFolder) is not there. Looking for a Dendron vault instead.`);
+  }
+  const found = findNotesFolder([...(document.uri.scheme === 'file' ? [path.dirname(document.uri.fsPath)] : []), ...folders]);
+  if (found) return found;
+  const pick = await vscode.window.showWarningMessage(
+    'Cubidraw found no Dendron vault (a folder with a dendron.yml) around this drawing or among the open folders.',
+    'Choose a folder for notes',
+  );
+  if (!pick) return null;
+  const dirs = await vscode.window.showOpenDialog({ canSelectFolders: true, canSelectFiles: false, canSelectMany: false, openLabel: 'Keep notes here' });
+  if (!dirs?.[0]) return null;
+  await config.update('notesFolder', dirs[0].fsPath, vscode.workspace.workspaceFolders ? vscode.ConfigurationTarget.Workspace : vscode.ConfigurationTarget.Global);
+  return dirs[0].fsPath;
+}
+
+/** Open a shape's note beside the drawing, making the note first if there is none. */
+async function openNote(document: vscode.TextDocument, note: unknown, title: unknown) {
+  if (typeof note !== 'string' || !validNoteName(note)) {
+    void vscode.window.showErrorMessage(`Cubidraw: "${String(note)}" cannot be used as the name of a note.`);
+    return;
+  }
+  const folder = await notesFolder(document);
+  if (!folder) return;
+  try {
+    const file = ensureNote(folder, note, typeof title === 'string' && title.trim() ? title.trim() : note.slice(note.lastIndexOf('.') + 1));
+    const doc = await vscode.workspace.openTextDocument(vscode.Uri.file(file));
+    await vscode.window.showTextDocument(doc, { viewColumn: vscode.ViewColumn.Beside, preview: false });
+  } catch (e) {
+    void vscode.window.showErrorMessage(`Cubidraw could not open the note "${note}": ${e instanceof Error ? e.message : String(e)}`);
+  }
+}
 
 async function newFile() {
   const folder = vscode.workspace.workspaceFolders?.[0];
@@ -72,7 +117,7 @@ class CubidrawEditor implements vscode.CustomTextEditorProvider {
       if (activeWebview === webview) activeWebview = null;
     });
 
-    webview.onDidReceiveMessage(async (m: { type?: string; text?: string; theme?: string; items?: unknown; name?: string; base64?: string }) => {
+    webview.onDidReceiveMessage(async (m: { type?: string; text?: string; theme?: string; items?: unknown; name?: string; base64?: string; note?: unknown; title?: unknown }) => {
       switch (m?.type) {
         case 'ready':
           void webview.postMessage({
@@ -80,7 +125,11 @@ class CubidrawEditor implements vscode.CustomTextEditorProvider {
             text: unix(document.getText()),
             theme: this.context.globalState.get('cubidraw.theme'),
             library: this.context.globalState.get('cubidraw.library'),
+            file: fileNameOf(document),
           });
+          break;
+        case 'open-note':
+          await openNote(document, m.note, m.title);
           break;
         case 'change': {
           if (typeof m.text !== 'string' || m.text === unix(document.getText())) return;

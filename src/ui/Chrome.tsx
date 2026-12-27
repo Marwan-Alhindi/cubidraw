@@ -2,16 +2,15 @@ import {
   IconArrowBackUp, IconArrowForwardUp, IconBooks, IconClipboard, IconCopy, IconDeviceFloppy, IconFocusCentered,
   IconFolderOpen, IconGridDots, IconHelp, IconHome, IconMagnet, IconMenu2, IconMinus, IconMoon, IconPhotoDown,
   IconPlus, IconScissors, IconStack2, IconStackPop, IconSun, IconTarget, IconTrash, IconX, IconBoxMultiple, IconZoomScan,
-  IconArrowUp, IconBinaryTree, IconDoorEnter, IconPackage, IconSearch,
+  IconArrowUp, IconBinaryTree, IconDoorEnter, IconNote, IconNoteOff, IconPackage, IconSearch,
 } from '@tabler/icons-react';
 import { useEffect, useRef } from 'react';
-import { APP_NAME, AXIS_COLORS, CANVAS_COLORS } from '../editor/constants';
+import { APP_NAME, AXIS_COLORS, CANVAS_COLORS, MAC } from '../editor/constants';
 import type { Editor } from '../editor/editor';
-import { isPortal } from '../editor/types';
+import { isPortal, isShape } from '../editor/types';
 import type { Host } from '../host';
 import { noFocus } from './Toolbar';
 
-const MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 export const MOD = MAC ? '⌘' : 'Ctrl';
 
 export async function copySelection(ed: Editor) {
@@ -262,6 +261,14 @@ export function ContextMenu({ ed }: { ed: Editor }) {
         <>
           {sel.length === 1 && isPortal(sel[0]) && (
             <button className="cd-item" onClick={run(() => ed.goDown())}><IconDoorEnter /> Go inside <span className="cd-short">Enter</span></button>
+          )}
+          {sel.length === 1 && isShape(sel[0]) && ed.canNote && (
+            <>
+              <button className="cd-item" title={sel[0].note} onClick={run(() => ed.openNote(sel[0].id))}>
+                <IconNote /> {sel[0].note ? 'Open its note' : 'Make a note for it'} <span className="cd-short">{MOD}+click</span>
+              </button>
+              {sel[0].note && <button className="cd-item" onClick={run(() => ed.forgetNote(sel[0].id))}><IconNoteOff /> Forget its note</button>}
+            </>
           )}
           <button className="cd-item" onClick={run(() => ed.nestSelection())}><IconPackage /> Put inside a new cube</button>
           <button className="cd-item" onClick={run(() => ed.duplicateSelected())}><IconBoxMultiple /> Duplicate <span className="cd-short">{MOD}+D</span></button>

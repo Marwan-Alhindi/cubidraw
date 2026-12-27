@@ -57,6 +57,16 @@ function Help({ ed }: { ed: Editor }) {
           ['New cube with a drawing inside', 'N'],
           ['Make a level in lookup', 'Type a dot: a.b.c'],
         ])}
+        {ed.canNote && (
+          <>
+            <h4>Notes</h4>
+            {rows([
+              ['Open a shape\'s note, or make it', `${MOD} + click`],
+              ['Named after', 'file.drawing.label'],
+              ['Forget a note', 'Right-click the shape'],
+            ])}
+          </>
+        )}
         <h4>Tools</h4>
         {rows([
           ['Selection', 'V or 1'], ['Flat 2D or solid 3D shapes', 'F'], ['Box / rectangle', 'R or 2'], ['Diamond', 'D or 3'], ['Sphere / ellipse', 'O or 4'],

@@ -1,6 +1,6 @@
 // Pointer, keyboard and clipboard handling: every tool, the selection handles and text editing.
 import { Matrix4, Quaternion, Vector3 } from 'three';
-import { ACCENT, AXIS_COLORS, FONT_FAMILIES, GRID_SIZE, LINE_HEIGHT, TOOL_KEYS, themeColor } from './constants';
+import { ACCENT, AXIS_COLORS, FONT_FAMILIES, GRID_SIZE, LINE_HEIGHT, MAC, TOOL_KEYS, themeColor } from './constants';
 import { type Editor, fitText, sanitizeElements } from './editor';
 import {
   cloneElements, cornersOf, expandGroups, labelOf, localBounds, newFreedraw, newLinear, newShape, newText,
@@ -18,6 +18,8 @@ import {
 
 const UP = new Vector3(0, 1, 0);
 const ZERO = new Vector3();
+/** Cmd on a Mac, Ctrl elsewhere (on a Mac, Ctrl + click is the right button). */
+const withMod = (e: { metaKey: boolean; ctrlKey: boolean }) => (MAC ? e.metaKey : e.ctrlKey);
 
 interface Frame {
   c: Vector3;
@@ -404,11 +406,18 @@ export class Interaction {
         break;
       case 'move':
         if (d.moved) this.ed.commit();
+        else if (withMod(e) && !e.shiftKey && this.ed.canNote && this.ed.byId(d.clicked)?.type !== 'text') this.ed.openNote(d.clicked);
         else if (!e.shiftKey && d.wasSelected && this.ed.state.selectedIds.length > 1) this.ed.select([d.clicked]);
         break;
       case 'handle':
         if (this.ed.state.bindTargetId) this.ed.setState({ bindTargetId: null });
         if (d.changed) this.ed.commit();
+        else if (withMod(e) && !e.shiftKey && this.ed.canNote) {
+          // a click that happened to land on one of the selected shape's own dots is still a click on the shape
+          const { x, y } = this.pos(e);
+          const hit = pick(this.r, this.ed.elements, x, y);
+          if (hit && this.ed.state.selectedIds.includes(hit.el.id)) this.ed.openNote(hit.el.id);
+        }
         break;
       case 'create': {
         if (!d.added) break;
@@ -1480,6 +1489,28 @@ export class Interaction {
     this.frame = null;
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
+
+    // a small page at the top corner of every shape that has a note
+    for (const el of this.ed.elements) {
+      if (!el.note || !isShape(el)) continue;
+      const p = this.r.project(new Vector3(el.size[0] / 2, el.size[1] / 2, -el.size[2] / 2).applyQuaternion(qt(el.rot)).add(new Vector3(el.pos[0], el.pos[1], el.pos[2])));
+      if (!p.visible) continue;
+      const x = Math.round(p.x) + 5.5, y = Math.round(p.y) - 17.5;
+      ctx.beginPath();
+      ctx.moveTo(x, y); ctx.lineTo(x + 7, y); ctx.lineTo(x + 11, y + 4); ctx.lineTo(x + 11, y + 14); ctx.lineTo(x, y + 14);
+      ctx.closePath();
+      ctx.fillStyle = paper;
+      ctx.fill();
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x + 7, y); ctx.lineTo(x + 7, y + 4); ctx.lineTo(x + 11, y + 4);
+      ctx.moveTo(x + 3, y + 7.5); ctx.lineTo(x + 8, y + 7.5);
+      ctx.moveTo(x + 3, y + 10.5); ctx.lineTo(x + 8, y + 10.5);
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
 
     if (st.bindTargetId) {
       const el = this.ed.byId(st.bindTargetId);

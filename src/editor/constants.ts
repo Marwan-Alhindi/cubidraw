@@ -1,6 +1,7 @@
 import type { ItemStyle, ToolType } from './types';
 
 export const APP_NAME = 'Cubidraw';
+export const MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 export const FILE_EXT = 'cubidraw';
 
 export const STROKE_COLORS = ['#1e1e1e', '#e03131', '#2f9e44', '#1971c2', '#f08c00'];

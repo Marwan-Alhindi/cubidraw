@@ -38,6 +38,8 @@ export interface ElBase {
   seed: number;
   groupIds: string[];
   locked: boolean;
+  /** The note this element opens. Set the first time its note is opened, and kept when the element is renamed or moved. */
+  note?: string;
 }
 
 export interface ShapeEl extends ElBase {

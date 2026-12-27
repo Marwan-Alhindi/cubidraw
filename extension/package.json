@@ -2,7 +2,7 @@
   "name": "cubidraw",
   "displayName": "Cubidraw",
   "description": "A hand-drawn style 3D whiteboard. Sketch boxes, spheres, arrows and text in 3D, right inside the editor.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "publisher": "cubidraw",
   "private": true,
   "engines": {
@@ -103,6 +103,16 @@
           ".cubidraw"
         ]
       }
-    ]
+    ],
+    "configuration": {
+      "title": "Cubidraw",
+      "properties": {
+        "cubidraw.notesFolder": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Folder that the notes of a drawing are kept in (Cmd/Ctrl + click a shape to open its note). Leave empty to use the Dendron vault of the workspace: the folder its `dendron.yml` names."
+        }
+      }
+    }
   }
 }
