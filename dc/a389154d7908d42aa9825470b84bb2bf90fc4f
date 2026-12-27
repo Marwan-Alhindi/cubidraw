@@ -1,0 +1,49 @@
+src/host.ts
+  s_983a754ef9a9cc::t_b76bb8213cbff4 210,220-227
+src/editor/interaction.ts
+  s_983a754ef9a9cc::t_59be42fa162d0f 1496
+  s_983a754ef9a9cc::t_758cf7aa426763 415-420
+  s_983a754ef9a9cc::t_b76bb8213cbff4 3,21-22,409,1493-1495,1497-1513
+  s_983a754ef9a9cc::t_282d517c3864b5 1514
+extension/src/notes.ts
+  s_983a754ef9a9cc::t_9563b4b46de147 1-87
+src/editor/editor.ts
+  s_983a754ef9a9cc::t_b76bb8213cbff4 10,96-99,556-589
+  s_983a754ef9a9cc::t_c5a4d3a7831a95 590
+extension/src/extension.ts
+  s_983a754ef9a9cc::t_b76bb8213cbff4 2,4,30-72,120,128,131-132
+  s_983a754ef9a9cc::t_c456552e58be1e 133
+src/editor/notes.ts
+  s_983a754ef9a9cc::t_65a1ad46ad11e8 1-32
+src/editor/elements.ts
+  s_983a754ef9a9cc::t_b76bb8213cbff4 214
+src/ui/Chrome.tsx
+  s_983a754ef9a9cc::t_b76bb8213cbff4 5,8,10,265-271
+  s_983a754ef9a9cc::t_e64014dcbaf03f 272
+extension/package.json
+  s_983a754ef9a9cc::t_b76bb8213cbff4 5,106-116
+extension/README.md
+  s_983a754ef9a9cc::t_790a9ade16da01 8
+src/editor/types.ts
+  s_983a754ef9a9cc::t_b76bb8213cbff4 41-42
+src/ui/Dialogs.tsx
+  s_983a754ef9a9cc::t_b76bb8213cbff4 60-69
+src/editor/constants.ts
+  s_983a754ef9a9cc::t_b76bb8213cbff4 4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "dca389154d7908d42aa9825470b84bb2bf90fc4f",
+  "prompts": {},
+  "sessions": {
+    "s_983a754ef9a9cc": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "43eeec33-589e-43be-8796-d17b6660d94d",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Marwan-Alhindi <mfhmarwin@gmail.com>"
+    }
+  }
+}
