@@ -1,0 +1,3279 @@
+{
+  "type": "cubidraw",
+  "version": 2,
+  "source": "Cubidraw",
+  "elements": [
+    {
+      "id": "root-ceo",
+      "type": "ellipsoid",
+      "pos": [
+        0,
+        565,
+        -340
+      ],
+      "rot": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "size": [
+        170,
+        90,
+        120
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#ffec99",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "round": false,
+      "opacity": 100,
+      "seed": 8919,
+      "groupIds": [],
+      "locked": false
+    },
+    {
+      "id": "root-c-ops",
+      "type": "ellipsoid",
+      "pos": [
+        -390,
+        327,
+        -170
+      ],
+      "rot": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "size": [
+        132,
+        74,
+        100
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#d0bfff",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "round": false,
+      "opacity": 100,
+      "seed": 24757,
+      "groupIds": [],
+      "locked": false
+    },
+    {
+      "id": "root-c-eng",
+      "type": "ellipsoid",
+      "pos": [
+        -130,
+        327,
+        -170
+      ],
+      "rot": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "size": [
+        132,
+        74,
+        100
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#d0bfff",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "round": false,
+      "opacity": 100,
+      "seed": 40595,
+      "groupIds": [],
+      "locked": false
+    },
+    {
+      "id": "root-c-fin",
+      "type": "ellipsoid",
+      "pos": [
+        130,
+        327,
+        -170
+      ],
+      "rot": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "size": [
+        132,
+        74,
+        100
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#d0bfff",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "round": false,
+      "opacity": 100,
+      "seed": 56433,
+      "groupIds": [],
+      "locked": false
+    },
+    {
+      "id": "root-c-ppl",
+      "type": "ellipsoid",
+      "pos": [
+        390,
+        327,
+        -170
+      ],
+      "rot": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "size": [
+        132,
+        74,
+        100
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#d0bfff",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "round": false,
+      "opacity": 100,
+      "seed": 72271,
+      "groupIds": [],
+      "locked": false
+    },
+    {
+      "id": "root-ops",
+      "type": "box",
+      "pos": [
+        -390,
+        80,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "size": [
+        160,
+        160,
+        160
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "round": false,
+      "opacity": 100,
+      "seed": 88109,
+      "groupIds": [],
+      "locked": false,
+      "sceneId": "dept-ops"
+    },
+    {
+      "id": "root-eng",
+      "type": "box",
+      "pos": [
+        -130,
+        80,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "size": [
+        160,
+        160,
+        160
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "round": false,
+      "opacity": 100,
+      "seed": 103947,
+      "groupIds": [],
+      "locked": false,
+      "sceneId": "dept-eng"
+    },
+    {
+      "id": "root-fin",
+      "type": "box",
+      "pos": [
+        130,
+        80,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "size": [
+        160,
+        160,
+        160
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "round": false,
+      "opacity": 100,
+      "seed": 119785,
+      "groupIds": [],
+      "locked": false,
+      "sceneId": "dept-fin"
+    },
+    {
+      "id": "root-ppl",
+      "type": "box",
+      "pos": [
+        390,
+        80,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "size": [
+        160,
+        160,
+        160
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "round": false,
+      "opacity": 100,
+      "seed": 135623,
+      "groupIds": [],
+      "locked": false,
+      "sceneId": "dept-ppl"
+    },
+    {
+      "id": "root-a10",
+      "type": "arrow",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "size": [
+        0,
+        0,
+        0
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "round": false,
+      "opacity": 100,
+      "seed": 151461,
+      "groupIds": [],
+      "locked": false,
+      "points": [
+        [
+          0,
+          565,
+          -340
+        ],
+        [
+          -390,
+          327,
+          -170
+        ]
+      ],
+      "startBinding": {
+        "elementId": "root-ceo"
+      },
+      "endBinding": {
+        "elementId": "root-c-ops"
+      },
+      "startArrowhead": null,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "root-a11",
+      "type": "arrow",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "size": [
+        0,
+        0,
+        0
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "round": false,
+      "opacity": 100,
+      "seed": 159380,
+      "groupIds": [],
+      "locked": false,
+      "points": [
+        [
+          0,
+          565,
+          -340
+        ],
+        [
+          -130,
+          327,
+          -170
+        ]
+      ],
+      "startBinding": {
+        "elementId": "root-ceo"
+      },
+      "endBinding": {
+        "elementId": "root-c-eng"
+      },
+      "startArrowhead": null,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "root-a12",
+      "type": "arrow",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "size": [
+        0,
+        0,
+        0
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "round": false,
+      "opacity": 100,
+      "seed": 167299,
+      "groupIds": [],
+      "locked": false,
+      "points": [
+        [
+          0,
+          565,
+          -340
+        ],
+        [
+          130,
+          327,
+          -170
+        ]
+      ],
+      "startBinding": {
+        "elementId": "root-ceo"
+      },
+      "endBinding": {
+        "elementId": "root-c-fin"
+      },
+      "startArrowhead": null,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "root-a13",
+      "type": "arrow",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "size": [
+        0,
+        0,
+        0
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "round": false,
+      "opacity": 100,
+      "seed": 175218,
+      "groupIds": [],
+      "locked": false,
+      "points": [
+        [
+          0,
+          565,
+          -340
+        ],
+        [
+          390,
+          327,
+          -170
+        ]
+      ],
+      "startBinding": {
+        "elementId": "root-ceo"
+      },
+      "endBinding": {
+        "elementId": "root-c-ppl"
+      },
+      "startArrowhead": null,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "root-a14",
+      "type": "arrow",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "size": [
+        0,
+        0,
+        0
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "round": false,
+      "opacity": 100,
+      "seed": 183137,
+      "groupIds": [],
+      "locked": false,
+      "points": [
+        [
+          -390,
+          327,
+          -170
+        ],
+        [
+          -390,
+          80,
+          0
+        ]
+      ],
+      "startBinding": {
+        "elementId": "root-c-ops"
+      },
+      "endBinding": {
+        "elementId": "root-ops"
+      },
+      "startArrowhead": null,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "root-a15",
+      "type": "arrow",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "size": [
+        0,
+        0,
+        0
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "round": false,
+      "opacity": 100,
+      "seed": 191056,
+      "groupIds": [],
+      "locked": false,
+      "points": [
+        [
+          -130,
+          327,
+          -170
+        ],
+        [
+          -130,
+          80,
+          0
+        ]
+      ],
+      "startBinding": {
+        "elementId": "root-c-eng"
+      },
+      "endBinding": {
+        "elementId": "root-eng"
+      },
+      "startArrowhead": null,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "root-a16",
+      "type": "arrow",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "size": [
+        0,
+        0,
+        0
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "round": false,
+      "opacity": 100,
+      "seed": 198975,
+      "groupIds": [],
+      "locked": false,
+      "points": [
+        [
+          130,
+          327,
+          -170
+        ],
+        [
+          130,
+          80,
+          0
+        ]
+      ],
+      "startBinding": {
+        "elementId": "root-c-fin"
+      },
+      "endBinding": {
+        "elementId": "root-fin"
+      },
+      "startArrowhead": null,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "root-a17",
+      "type": "arrow",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "size": [
+        0,
+        0,
+        0
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "round": false,
+      "opacity": 100,
+      "seed": 206894,
+      "groupIds": [],
+      "locked": false,
+      "points": [
+        [
+          390,
+          327,
+          -170
+        ],
+        [
+          390,
+          80,
+          0
+        ]
+      ],
+      "startBinding": {
+        "elementId": "root-c-ppl"
+      },
+      "endBinding": {
+        "elementId": "root-ppl"
+      },
+      "startArrowhead": null,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "root-t1",
+      "type": "text",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "size": [
+        0,
+        0,
+        0
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "round": false,
+      "opacity": 100,
+      "seed": 16838,
+      "groupIds": [],
+      "locked": false,
+      "text": "CEO",
+      "fontSize": 26,
+      "fontFamily": 1,
+      "textAlign": "center",
+      "containerId": "root-ceo",
+      "billboard": true
+    },
+    {
+      "id": "root-t2",
+      "type": "text",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "size": [
+        0,
+        0,
+        0
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "round": false,
+      "opacity": 100,
+      "seed": 32676,
+      "groupIds": [],
+      "locked": false,
+      "text": "COO",
+      "fontSize": 21,
+      "fontFamily": 1,
+      "textAlign": "center",
+      "containerId": "root-c-ops",
+      "billboard": true
+    },
+    {
+      "id": "root-t3",
+      "type": "text",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "size": [
+        0,
+        0,
+        0
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "round": false,
+      "opacity": 100,
+      "seed": 48514,
+      "groupIds": [],
+      "locked": false,
+      "text": "CTO",
+      "fontSize": 21,
+      "fontFamily": 1,
+      "textAlign": "center",
+      "containerId": "root-c-eng",
+      "billboard": true
+    },
+    {
+      "id": "root-t4",
+      "type": "text",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "size": [
+        0,
+        0,
+        0
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "round": false,
+      "opacity": 100,
+      "seed": 64352,
+      "groupIds": [],
+      "locked": false,
+      "text": "CFO",
+      "fontSize": 21,
+      "fontFamily": 1,
+      "textAlign": "center",
+      "containerId": "root-c-fin",
+      "billboard": true
+    },
+    {
+      "id": "root-t5",
+      "type": "text",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "size": [
+        0,
+        0,
+        0
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "round": false,
+      "opacity": 100,
+      "seed": 80190,
+      "groupIds": [],
+      "locked": false,
+      "text": "CPO",
+      "fontSize": 21,
+      "fontFamily": 1,
+      "textAlign": "center",
+      "containerId": "root-c-ppl",
+      "billboard": true
+    },
+    {
+      "id": "root-n6",
+      "type": "text",
+      "pos": [
+        -390,
+        14,
+        152
+      ],
+      "rot": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "size": [
+        0,
+        0,
+        0
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "round": false,
+      "opacity": 100,
+      "seed": 96028,
+      "groupIds": [],
+      "locked": false,
+      "text": "Operations\n34 people",
+      "fontSize": 19,
+      "fontFamily": 1,
+      "textAlign": "center",
+      "containerId": null,
+      "billboard": true
+    },
+    {
+      "id": "root-n7",
+      "type": "text",
+      "pos": [
+        -130,
+        14,
+        152
+      ],
+      "rot": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "size": [
+        0,
+        0,
+        0
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "round": false,
+      "opacity": 100,
+      "seed": 111866,
+      "groupIds": [],
+      "locked": false,
+      "text": "Engineering\n58 people",
+      "fontSize": 19,
+      "fontFamily": 1,
+      "textAlign": "center",
+      "containerId": null,
+      "billboard": true
+    },
+    {
+      "id": "root-n8",
+      "type": "text",
+      "pos": [
+        130,
+        14,
+        152
+      ],
+      "rot": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "size": [
+        0,
+        0,
+        0
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "round": false,
+      "opacity": 100,
+      "seed": 127704,
+      "groupIds": [],
+      "locked": false,
+      "text": "Finance\n12 people",
+      "fontSize": 19,
+      "fontFamily": 1,
+      "textAlign": "center",
+      "containerId": null,
+      "billboard": true
+    },
+    {
+      "id": "root-n9",
+      "type": "text",
+      "pos": [
+        390,
+        14,
+        152
+      ],
+      "rot": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "size": [
+        0,
+        0,
+        0
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "round": false,
+      "opacity": 100,
+      "seed": 143542,
+      "groupIds": [],
+      "locked": false,
+      "text": "People\n9 people",
+      "fontSize": 19,
+      "fontFamily": 1,
+      "textAlign": "center",
+      "containerId": null,
+      "billboard": true
+    },
+    {
+      "id": "root-n18",
+      "type": "text",
+      "pos": [
+        -600,
+        565,
+        -340
+      ],
+      "rot": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "size": [
+        0,
+        0,
+        0
+      ],
+      "strokeColor": "#868e96",
+      "backgroundColor": "transparent",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "round": false,
+      "opacity": 100,
+      "seed": 214813,
+      "groupIds": [],
+      "locked": false,
+      "text": "Company",
+      "fontSize": 20,
+      "fontFamily": 1,
+      "textAlign": "center",
+      "containerId": null,
+      "billboard": true
+    },
+    {
+      "id": "root-n19",
+      "type": "text",
+      "pos": [
+        -600,
+        327,
+        -170
+      ],
+      "rot": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "size": [
+        0,
+        0,
+        0
+      ],
+      "strokeColor": "#868e96",
+      "backgroundColor": "transparent",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "round": false,
+      "opacity": 100,
+      "seed": 222732,
+      "groupIds": [],
+      "locked": false,
+      "text": "Leadership",
+      "fontSize": 20,
+      "fontFamily": 1,
+      "textAlign": "center",
+      "containerId": null,
+      "billboard": true
+    },
+    {
+      "id": "root-n20",
+      "type": "text",
+      "pos": [
+        -600,
+        80,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "size": [
+        0,
+        0,
+        0
+      ],
+      "strokeColor": "#868e96",
+      "backgroundColor": "transparent",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "round": false,
+      "opacity": 100,
+      "seed": 230651,
+      "groupIds": [],
+      "locked": false,
+      "text": "Departments",
+      "fontSize": 20,
+      "fontFamily": 1,
+      "textAlign": "center",
+      "containerId": null,
+      "billboard": true
+    },
+    {
+      "id": "root-n21",
+      "type": "text",
+      "pos": [
+        -520,
+        700,
+        -340
+      ],
+      "rot": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "size": [
+        0,
+        0,
+        0
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "round": false,
+      "opacity": 100,
+      "seed": 238570,
+      "groupIds": [],
+      "locked": false,
+      "text": "Org chart",
+      "fontSize": 50,
+      "fontFamily": 1,
+      "textAlign": "center",
+      "containerId": null,
+      "billboard": true
+    },
+    {
+      "id": "root-n22",
+      "type": "text",
+      "pos": [
+        150,
+        14,
+        300
+      ],
+      "rot": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "size": [
+        0,
+        0,
+        0
+      ],
+      "strokeColor": "#0c8599",
+      "backgroundColor": "transparent",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "round": false,
+      "opacity": 100,
+      "seed": 246489,
+      "groupIds": [],
+      "locked": false,
+      "text": "double-click a department to see its teams",
+      "fontSize": 20,
+      "fontFamily": 1,
+      "textAlign": "center",
+      "containerId": null,
+      "billboard": true
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#ffffff",
+    "gridOn": true,
+    "camera": {
+      "target": [
+        -72.615,
+        320.877,
+        -107.647
+      ],
+      "theta": 0.34,
+      "phi": 1.15,
+      "zoom": 0.539
+    }
+  },
+  "files": {},
+  "name": "org-chart",
+  "rootId": "root",
+  "currentId": "root",
+  "scenes": [
+    {
+      "id": "dept-ops",
+      "name": "operations",
+      "elements": [
+        {
+          "id": "dept-ops-head",
+          "type": "box",
+          "pos": [
+            0,
+            12,
+            -170
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            133,
+            24,
+            118
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "#d0bfff",
+          "fillStyle": "solid",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 254408,
+          "groupIds": [],
+          "locked": false
+        },
+        {
+          "id": "dept-ops-team0",
+          "type": "box",
+          "pos": [
+            -220,
+            12,
+            60
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            122.7,
+            24,
+            118
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "#a5d8ff",
+          "fillStyle": "solid",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 270246,
+          "groupIds": [],
+          "locked": false
+        },
+        {
+          "id": "dept-ops-team1",
+          "type": "box",
+          "pos": [
+            0,
+            12,
+            60
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            122.7,
+            24,
+            118
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "#a5d8ff",
+          "fillStyle": "solid",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 294003,
+          "groupIds": [],
+          "locked": false
+        },
+        {
+          "id": "dept-ops-team2",
+          "type": "box",
+          "pos": [
+            220,
+            12,
+            60
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            133,
+            24,
+            118
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "#a5d8ff",
+          "fillStyle": "solid",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 317760,
+          "groupIds": [],
+          "locked": false
+        },
+        {
+          "id": "dept-ops-a3",
+          "type": "arrow",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            0,
+            0,
+            0
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "transparent",
+          "fillStyle": "hachure",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 286084,
+          "groupIds": [],
+          "locked": false,
+          "points": [
+            [
+              0,
+              12,
+              -170
+            ],
+            [
+              -220,
+              12,
+              60
+            ]
+          ],
+          "startBinding": {
+            "elementId": "dept-ops-head"
+          },
+          "endBinding": {
+            "elementId": "dept-ops-team0"
+          },
+          "startArrowhead": null,
+          "endArrowhead": "arrow"
+        },
+        {
+          "id": "dept-ops-a5",
+          "type": "arrow",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            0,
+            0,
+            0
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "transparent",
+          "fillStyle": "hachure",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 309841,
+          "groupIds": [],
+          "locked": false,
+          "points": [
+            [
+              0,
+              12,
+              -170
+            ],
+            [
+              0,
+              12,
+              60
+            ]
+          ],
+          "startBinding": {
+            "elementId": "dept-ops-head"
+          },
+          "endBinding": {
+            "elementId": "dept-ops-team1"
+          },
+          "startArrowhead": null,
+          "endArrowhead": "arrow"
+        },
+        {
+          "id": "dept-ops-a7",
+          "type": "arrow",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            0,
+            0,
+            0
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "transparent",
+          "fillStyle": "hachure",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 333598,
+          "groupIds": [],
+          "locked": false,
+          "points": [
+            [
+              0,
+              12,
+              -170
+            ],
+            [
+              220,
+              12,
+              60
+            ]
+          ],
+          "startBinding": {
+            "elementId": "dept-ops-head"
+          },
+          "endBinding": {
+            "elementId": "dept-ops-team2"
+          },
+          "startArrowhead": null,
+          "endArrowhead": "arrow"
+        },
+        {
+          "id": "dept-ops-t1",
+          "type": "text",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            0,
+            0,
+            0
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "transparent",
+          "fillStyle": "hachure",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 262327,
+          "groupIds": [],
+          "locked": false,
+          "text": "COO\nOperations",
+          "fontSize": 16,
+          "fontFamily": 1,
+          "textAlign": "center",
+          "containerId": "dept-ops-head",
+          "billboard": true
+        },
+        {
+          "id": "dept-ops-t2",
+          "type": "text",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            0,
+            0,
+            0
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "transparent",
+          "fillStyle": "hachure",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 278165,
+          "groupIds": [],
+          "locked": false,
+          "text": "Support\n16 people",
+          "fontSize": 16,
+          "fontFamily": 1,
+          "textAlign": "center",
+          "containerId": "dept-ops-team0",
+          "billboard": true
+        },
+        {
+          "id": "dept-ops-t4",
+          "type": "text",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            0,
+            0,
+            0
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "transparent",
+          "fillStyle": "hachure",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 301922,
+          "groupIds": [],
+          "locked": false,
+          "text": "Logistics\n12 people",
+          "fontSize": 16,
+          "fontFamily": 1,
+          "textAlign": "center",
+          "containerId": "dept-ops-team1",
+          "billboard": true
+        },
+        {
+          "id": "dept-ops-t6",
+          "type": "text",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            0,
+            0,
+            0
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "transparent",
+          "fillStyle": "hachure",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 325679,
+          "groupIds": [],
+          "locked": false,
+          "text": "Facilities\n6 people",
+          "fontSize": 16,
+          "fontFamily": 1,
+          "textAlign": "center",
+          "containerId": "dept-ops-team2",
+          "billboard": true
+        },
+        {
+          "id": "dept-ops-n8",
+          "type": "text",
+          "pos": [
+            0,
+            30,
+            240
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            0,
+            0,
+            0
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "transparent",
+          "fillStyle": "hachure",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 341517,
+          "groupIds": [],
+          "locked": false,
+          "text": "34 people in 3 teams",
+          "fontSize": 17,
+          "fontFamily": 1,
+          "textAlign": "center",
+          "containerId": null,
+          "billboard": true
+        }
+      ]
+    },
+    {
+      "id": "dept-eng",
+      "name": "engineering",
+      "elements": [
+        {
+          "id": "dept-eng-head",
+          "type": "box",
+          "pos": [
+            0,
+            12,
+            -170
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            143.3,
+            24,
+            118
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "#d0bfff",
+          "fillStyle": "solid",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 349436,
+          "groupIds": [],
+          "locked": false
+        },
+        {
+          "id": "dept-eng-team0",
+          "type": "box",
+          "pos": [
+            -330,
+            12,
+            60
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            122.7,
+            24,
+            118
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "#a5d8ff",
+          "fillStyle": "solid",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 365274,
+          "groupIds": [],
+          "locked": false
+        },
+        {
+          "id": "dept-eng-team1",
+          "type": "box",
+          "pos": [
+            -110,
+            12,
+            60
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            122.7,
+            24,
+            118
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "#a5d8ff",
+          "fillStyle": "solid",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 389031,
+          "groupIds": [],
+          "locked": false
+        },
+        {
+          "id": "dept-eng-team2",
+          "type": "box",
+          "pos": [
+            110,
+            12,
+            60
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            120,
+            24,
+            118
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "#a5d8ff",
+          "fillStyle": "solid",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 412788,
+          "groupIds": [],
+          "locked": false
+        },
+        {
+          "id": "dept-eng-team3",
+          "type": "box",
+          "pos": [
+            330,
+            12,
+            60
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            122.7,
+            24,
+            118
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "#a5d8ff",
+          "fillStyle": "solid",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 436545,
+          "groupIds": [],
+          "locked": false
+        },
+        {
+          "id": "dept-eng-a3",
+          "type": "arrow",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            0,
+            0,
+            0
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "transparent",
+          "fillStyle": "hachure",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 381112,
+          "groupIds": [],
+          "locked": false,
+          "points": [
+            [
+              0,
+              12,
+              -170
+            ],
+            [
+              -330,
+              12,
+              60
+            ]
+          ],
+          "startBinding": {
+            "elementId": "dept-eng-head"
+          },
+          "endBinding": {
+            "elementId": "dept-eng-team0"
+          },
+          "startArrowhead": null,
+          "endArrowhead": "arrow"
+        },
+        {
+          "id": "dept-eng-a5",
+          "type": "arrow",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            0,
+            0,
+            0
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "transparent",
+          "fillStyle": "hachure",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 404869,
+          "groupIds": [],
+          "locked": false,
+          "points": [
+            [
+              0,
+              12,
+              -170
+            ],
+            [
+              -110,
+              12,
+              60
+            ]
+          ],
+          "startBinding": {
+            "elementId": "dept-eng-head"
+          },
+          "endBinding": {
+            "elementId": "dept-eng-team1"
+          },
+          "startArrowhead": null,
+          "endArrowhead": "arrow"
+        },
+        {
+          "id": "dept-eng-a7",
+          "type": "arrow",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            0,
+            0,
+            0
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "transparent",
+          "fillStyle": "hachure",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 428626,
+          "groupIds": [],
+          "locked": false,
+          "points": [
+            [
+              0,
+              12,
+              -170
+            ],
+            [
+              110,
+              12,
+              60
+            ]
+          ],
+          "startBinding": {
+            "elementId": "dept-eng-head"
+          },
+          "endBinding": {
+            "elementId": "dept-eng-team2"
+          },
+          "startArrowhead": null,
+          "endArrowhead": "arrow"
+        },
+        {
+          "id": "dept-eng-a9",
+          "type": "arrow",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            0,
+            0,
+            0
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "transparent",
+          "fillStyle": "hachure",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 452383,
+          "groupIds": [],
+          "locked": false,
+          "points": [
+            [
+              0,
+              12,
+              -170
+            ],
+            [
+              330,
+              12,
+              60
+            ]
+          ],
+          "startBinding": {
+            "elementId": "dept-eng-head"
+          },
+          "endBinding": {
+            "elementId": "dept-eng-team3"
+          },
+          "startArrowhead": null,
+          "endArrowhead": "arrow"
+        },
+        {
+          "id": "dept-eng-t1",
+          "type": "text",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            0,
+            0,
+            0
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "transparent",
+          "fillStyle": "hachure",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 357355,
+          "groupIds": [],
+          "locked": false,
+          "text": "CTO\nEngineering",
+          "fontSize": 16,
+          "fontFamily": 1,
+          "textAlign": "center",
+          "containerId": "dept-eng-head",
+          "billboard": true
+        },
+        {
+          "id": "dept-eng-t2",
+          "type": "text",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            0,
+            0,
+            0
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "transparent",
+          "fillStyle": "hachure",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 373193,
+          "groupIds": [],
+          "locked": false,
+          "text": "Platform\n14 people",
+          "fontSize": 16,
+          "fontFamily": 1,
+          "textAlign": "center",
+          "containerId": "dept-eng-team0",
+          "billboard": true
+        },
+        {
+          "id": "dept-eng-t4",
+          "type": "text",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            0,
+            0,
+            0
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "transparent",
+          "fillStyle": "hachure",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 396950,
+          "groupIds": [],
+          "locked": false,
+          "text": "Product\n26 people",
+          "fontSize": 16,
+          "fontFamily": 1,
+          "textAlign": "center",
+          "containerId": "dept-eng-team1",
+          "billboard": true
+        },
+        {
+          "id": "dept-eng-t6",
+          "type": "text",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            0,
+            0,
+            0
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "transparent",
+          "fillStyle": "hachure",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 420707,
+          "groupIds": [],
+          "locked": false,
+          "text": "Data\n8 people",
+          "fontSize": 16,
+          "fontFamily": 1,
+          "textAlign": "center",
+          "containerId": "dept-eng-team2",
+          "billboard": true
+        },
+        {
+          "id": "dept-eng-t8",
+          "type": "text",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            0,
+            0,
+            0
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "transparent",
+          "fillStyle": "hachure",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 444464,
+          "groupIds": [],
+          "locked": false,
+          "text": "QA\n10 people",
+          "fontSize": 16,
+          "fontFamily": 1,
+          "textAlign": "center",
+          "containerId": "dept-eng-team3",
+          "billboard": true
+        },
+        {
+          "id": "dept-eng-n10",
+          "type": "text",
+          "pos": [
+            0,
+            30,
+            240
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            0,
+            0,
+            0
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "transparent",
+          "fillStyle": "hachure",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 460302,
+          "groupIds": [],
+          "locked": false,
+          "text": "58 people in 4 teams",
+          "fontSize": 17,
+          "fontFamily": 1,
+          "textAlign": "center",
+          "containerId": null,
+          "billboard": true
+        }
+      ]
+    },
+    {
+      "id": "dept-fin",
+      "name": "finance",
+      "elements": [
+        {
+          "id": "dept-fin-head",
+          "type": "box",
+          "pos": [
+            0,
+            12,
+            -170
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            120,
+            24,
+            118
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "#d0bfff",
+          "fillStyle": "solid",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 468221,
+          "groupIds": [],
+          "locked": false
+        },
+        {
+          "id": "dept-fin-team0",
+          "type": "box",
+          "pos": [
+            -220,
+            12,
+            60
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            133,
+            24,
+            118
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "#a5d8ff",
+          "fillStyle": "solid",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 484059,
+          "groupIds": [],
+          "locked": false
+        },
+        {
+          "id": "dept-fin-team1",
+          "type": "box",
+          "pos": [
+            0,
+            12,
+            60
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            120,
+            24,
+            118
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "#a5d8ff",
+          "fillStyle": "solid",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 507816,
+          "groupIds": [],
+          "locked": false
+        },
+        {
+          "id": "dept-fin-team2",
+          "type": "box",
+          "pos": [
+            220,
+            12,
+            60
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            120,
+            24,
+            118
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "#a5d8ff",
+          "fillStyle": "solid",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 531573,
+          "groupIds": [],
+          "locked": false
+        },
+        {
+          "id": "dept-fin-a3",
+          "type": "arrow",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            0,
+            0,
+            0
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "transparent",
+          "fillStyle": "hachure",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 499897,
+          "groupIds": [],
+          "locked": false,
+          "points": [
+            [
+              0,
+              12,
+              -170
+            ],
+            [
+              -220,
+              12,
+              60
+            ]
+          ],
+          "startBinding": {
+            "elementId": "dept-fin-head"
+          },
+          "endBinding": {
+            "elementId": "dept-fin-team0"
+          },
+          "startArrowhead": null,
+          "endArrowhead": "arrow"
+        },
+        {
+          "id": "dept-fin-a5",
+          "type": "arrow",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            0,
+            0,
+            0
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "transparent",
+          "fillStyle": "hachure",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 523654,
+          "groupIds": [],
+          "locked": false,
+          "points": [
+            [
+              0,
+              12,
+              -170
+            ],
+            [
+              0,
+              12,
+              60
+            ]
+          ],
+          "startBinding": {
+            "elementId": "dept-fin-head"
+          },
+          "endBinding": {
+            "elementId": "dept-fin-team1"
+          },
+          "startArrowhead": null,
+          "endArrowhead": "arrow"
+        },
+        {
+          "id": "dept-fin-a7",
+          "type": "arrow",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            0,
+            0,
+            0
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "transparent",
+          "fillStyle": "hachure",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 547411,
+          "groupIds": [],
+          "locked": false,
+          "points": [
+            [
+              0,
+              12,
+              -170
+            ],
+            [
+              220,
+              12,
+              60
+            ]
+          ],
+          "startBinding": {
+            "elementId": "dept-fin-head"
+          },
+          "endBinding": {
+            "elementId": "dept-fin-team2"
+          },
+          "startArrowhead": null,
+          "endArrowhead": "arrow"
+        },
+        {
+          "id": "dept-fin-t1",
+          "type": "text",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            0,
+            0,
+            0
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "transparent",
+          "fillStyle": "hachure",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 476140,
+          "groupIds": [],
+          "locked": false,
+          "text": "CFO\nFinance",
+          "fontSize": 16,
+          "fontFamily": 1,
+          "textAlign": "center",
+          "containerId": "dept-fin-head",
+          "billboard": true
+        },
+        {
+          "id": "dept-fin-t2",
+          "type": "text",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            0,
+            0,
+            0
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "transparent",
+          "fillStyle": "hachure",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 491978,
+          "groupIds": [],
+          "locked": false,
+          "text": "Accounting\n6 people",
+          "fontSize": 16,
+          "fontFamily": 1,
+          "textAlign": "center",
+          "containerId": "dept-fin-team0",
+          "billboard": true
+        },
+        {
+          "id": "dept-fin-t4",
+          "type": "text",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            0,
+            0,
+            0
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "transparent",
+          "fillStyle": "hachure",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 515735,
+          "groupIds": [],
+          "locked": false,
+          "text": "Planning\n4 people",
+          "fontSize": 16,
+          "fontFamily": 1,
+          "textAlign": "center",
+          "containerId": "dept-fin-team1",
+          "billboard": true
+        },
+        {
+          "id": "dept-fin-t6",
+          "type": "text",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            0,
+            0,
+            0
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "transparent",
+          "fillStyle": "hachure",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 539492,
+          "groupIds": [],
+          "locked": false,
+          "text": "Legal\n2 people",
+          "fontSize": 16,
+          "fontFamily": 1,
+          "textAlign": "center",
+          "containerId": "dept-fin-team2",
+          "billboard": true
+        },
+        {
+          "id": "dept-fin-n8",
+          "type": "text",
+          "pos": [
+            0,
+            30,
+            240
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            0,
+            0,
+            0
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "transparent",
+          "fillStyle": "hachure",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 555330,
+          "groupIds": [],
+          "locked": false,
+          "text": "12 people in 3 teams",
+          "fontSize": 17,
+          "fontFamily": 1,
+          "textAlign": "center",
+          "containerId": null,
+          "billboard": true
+        }
+      ]
+    },
+    {
+      "id": "dept-ppl",
+      "name": "people",
+      "elements": [
+        {
+          "id": "dept-ppl-head",
+          "type": "box",
+          "pos": [
+            0,
+            12,
+            -170
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            120,
+            24,
+            118
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "#d0bfff",
+          "fillStyle": "solid",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 563249,
+          "groupIds": [],
+          "locked": false
+        },
+        {
+          "id": "dept-ppl-team0",
+          "type": "box",
+          "pos": [
+            -220,
+            12,
+            60
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            133,
+            24,
+            118
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "#a5d8ff",
+          "fillStyle": "solid",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 579087,
+          "groupIds": [],
+          "locked": false
+        },
+        {
+          "id": "dept-ppl-team1",
+          "type": "box",
+          "pos": [
+            0,
+            12,
+            60
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            163.9,
+            24,
+            118
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "#a5d8ff",
+          "fillStyle": "solid",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 602844,
+          "groupIds": [],
+          "locked": false
+        },
+        {
+          "id": "dept-ppl-team2",
+          "type": "box",
+          "pos": [
+            220,
+            12,
+            60
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            120,
+            24,
+            118
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "#a5d8ff",
+          "fillStyle": "solid",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 626601,
+          "groupIds": [],
+          "locked": false
+        },
+        {
+          "id": "dept-ppl-a3",
+          "type": "arrow",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            0,
+            0,
+            0
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "transparent",
+          "fillStyle": "hachure",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 594925,
+          "groupIds": [],
+          "locked": false,
+          "points": [
+            [
+              0,
+              12,
+              -170
+            ],
+            [
+              -220,
+              12,
+              60
+            ]
+          ],
+          "startBinding": {
+            "elementId": "dept-ppl-head"
+          },
+          "endBinding": {
+            "elementId": "dept-ppl-team0"
+          },
+          "startArrowhead": null,
+          "endArrowhead": "arrow"
+        },
+        {
+          "id": "dept-ppl-a5",
+          "type": "arrow",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            0,
+            0,
+            0
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "transparent",
+          "fillStyle": "hachure",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 618682,
+          "groupIds": [],
+          "locked": false,
+          "points": [
+            [
+              0,
+              12,
+              -170
+            ],
+            [
+              0,
+              12,
+              60
+            ]
+          ],
+          "startBinding": {
+            "elementId": "dept-ppl-head"
+          },
+          "endBinding": {
+            "elementId": "dept-ppl-team1"
+          },
+          "startArrowhead": null,
+          "endArrowhead": "arrow"
+        },
+        {
+          "id": "dept-ppl-a7",
+          "type": "arrow",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            0,
+            0,
+            0
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "transparent",
+          "fillStyle": "hachure",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 642439,
+          "groupIds": [],
+          "locked": false,
+          "points": [
+            [
+              0,
+              12,
+              -170
+            ],
+            [
+              220,
+              12,
+              60
+            ]
+          ],
+          "startBinding": {
+            "elementId": "dept-ppl-head"
+          },
+          "endBinding": {
+            "elementId": "dept-ppl-team2"
+          },
+          "startArrowhead": null,
+          "endArrowhead": "arrow"
+        },
+        {
+          "id": "dept-ppl-t1",
+          "type": "text",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            0,
+            0,
+            0
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "transparent",
+          "fillStyle": "hachure",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 571168,
+          "groupIds": [],
+          "locked": false,
+          "text": "CPO\nPeople",
+          "fontSize": 16,
+          "fontFamily": 1,
+          "textAlign": "center",
+          "containerId": "dept-ppl-head",
+          "billboard": true
+        },
+        {
+          "id": "dept-ppl-t2",
+          "type": "text",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            0,
+            0,
+            0
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "transparent",
+          "fillStyle": "hachure",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 587006,
+          "groupIds": [],
+          "locked": false,
+          "text": "Recruiting\n3 people",
+          "fontSize": 16,
+          "fontFamily": 1,
+          "textAlign": "center",
+          "containerId": "dept-ppl-team0",
+          "billboard": true
+        },
+        {
+          "id": "dept-ppl-t4",
+          "type": "text",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            0,
+            0,
+            0
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "transparent",
+          "fillStyle": "hachure",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 610763,
+          "groupIds": [],
+          "locked": false,
+          "text": "HR operations\n4 people",
+          "fontSize": 16,
+          "fontFamily": 1,
+          "textAlign": "center",
+          "containerId": "dept-ppl-team1",
+          "billboard": true
+        },
+        {
+          "id": "dept-ppl-t6",
+          "type": "text",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            0,
+            0,
+            0
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "transparent",
+          "fillStyle": "hachure",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 634520,
+          "groupIds": [],
+          "locked": false,
+          "text": "Learning\n2 people",
+          "fontSize": 16,
+          "fontFamily": 1,
+          "textAlign": "center",
+          "containerId": "dept-ppl-team2",
+          "billboard": true
+        },
+        {
+          "id": "dept-ppl-n8",
+          "type": "text",
+          "pos": [
+            0,
+            30,
+            240
+          ],
+          "rot": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "size": [
+            0,
+            0,
+            0
+          ],
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "transparent",
+          "fillStyle": "hachure",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "round": false,
+          "opacity": 100,
+          "seed": 650358,
+          "groupIds": [],
+          "locked": false,
+          "text": "9 people in 3 teams",
+          "fontSize": 17,
+          "fontFamily": 1,
+          "textAlign": "center",
+          "containerId": null,
+          "billboard": true
+        }
+      ]
+    }
+  ],
+  "cameras": {
+    "root": {
+      "target": [
+        -72.615,
+        320.877,
+        -107.647
+      ],
+      "theta": 0.34,
+      "phi": 1.15,
+      "zoom": 0.539
+    },
+    "dept-ops": {
+      "target": [
+        -3.769,
+        19.748,
+        19.68
+      ],
+      "theta": 0.15,
+      "phi": 0.82,
+      "zoom": 1.15
+    },
+    "dept-eng": {
+      "target": [
+        1.314,
+        19.886,
+        18.783
+      ],
+      "theta": 0.15,
+      "phi": 0.82,
+      "zoom": 1.15
+    },
+    "dept-fin": {
+      "target": [
+        -9.485,
+        19.575,
+        20.708
+      ],
+      "theta": 0.15,
+      "phi": 0.82,
+      "zoom": 1.15
+    },
+    "dept-ppl": {
+      "target": [
+        -9.485,
+        19.575,
+        20.708
+      ],
+      "theta": 0.15,
+      "phi": 0.82,
+      "zoom": 1.15
+    }
+  }
+}
