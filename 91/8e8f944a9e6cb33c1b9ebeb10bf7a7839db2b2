@@ -1,0 +1,33 @@
+examples/org-chart.cubidraw
+  s_983a754ef9a9cc::t_fc27ae2e2fc205 1-3279
+examples/organisation.cubidraw
+  s_219178afb3cbd4::t_a9144f9dc2cacf 1-24514
+examples/hr-agents.cubidraw
+  s_219178afb3cbd4::t_bc436bcf2778f5 7,11,21-23,33,36-56,58-3164,20979-20988
+  s_219178afb3cbd4::t_efafd7abb56d69 4170,4181,4194-4195,4386,4391
+  s_983a754ef9a9cc::t_23290bb831b43f 1-6,8-10,12-20,24-32,34-35,57,3165-4169,4171-4180,4182-4193,4196-4385,4387-4390,4392-20978,20989-20991
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "918e8f944a9e6cb33c1b9ebeb10bf7a7839db2b2",
+  "prompts": {},
+  "sessions": {
+    "s_219178afb3cbd4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9458c286-d1ac-4961-bd93-0fa0285b425a",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Marwan-Alhindi <mfhmarwin@gmail.com>"
+    },
+    "s_983a754ef9a9cc": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "43eeec33-589e-43be-8796-d17b6660d94d",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Marwan-Alhindi <mfhmarwin@gmail.com>"
+    }
+  }
+}
