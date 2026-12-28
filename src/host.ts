@@ -2,7 +2,8 @@
 // a normal web page, a VS Code / Cursor custom editor, or a sandboxed hosted page.
 import { FILE_EXT } from './editor/constants';
 import type { Editor } from './editor/editor';
-import type { LibraryItem, SceneFile } from './editor/types';
+import { allTasks, taskPlace } from './editor/tasks';
+import type { LibraryItem, SceneFile, TaskLink } from './editor/types';
 
 export interface Host {
   kind: 'web' | 'vscode' | 'sandbox';
@@ -206,8 +207,30 @@ function vscodeHost(ed: Editor, vs: VsCodeApi): Host {
     vs.postMessage({ type: 'change', text });
   }, 250);
 
+  // Tasks mirrored to a list outside the app (TickTick). The editor does the talking; this side says what the drawing holds
+  // and takes over what comes back.
+  let fileName = '';
+  /** The tasks as they stood when the list last agreed with them. */
+  let agreed = '';
+  /** The tasks as they stood when an exchange was asked for; null while none is running. */
+  let asked: string | null = null;
+  const tasksNow = () => JSON.stringify(allTasks(ed.doc).map(({ task }) => [task.id, task.title, task.done]).sort());
+  const exchange = (manual: boolean) => {
+    const tasks = allTasks(ed.doc).map(({ task, el, sceneId }) => ({ id: task.id, title: task.title, done: task.done, where: taskPlace(ed.doc, sceneId, el, fileName) }));
+    if (!manual && ((!tasks.length && !Object.keys(ed.taskSync.links).length) || asked !== null)) return;
+    push.flush();
+    asked = tasksNow();
+    if (manual) ed.setSync({ busy: true });
+    vs.postMessage({ type: 'tasks-sync', manual, tasks, links: ed.taskSync.links, list: ed.taskSync.list });
+  };
+  const later = debounce(() => { if (ed.sync.connected && tasksNow() !== agreed) exchange(false); }, 2500);
+
   window.addEventListener('message', (ev: MessageEvent) => {
-    const m = ev.data as { type?: string; text?: string; theme?: string; library?: LibraryItem[]; name?: string; file?: string };
+    const m = ev.data as {
+      type?: string; text?: string; theme?: string; library?: LibraryItem[]; name?: string; file?: string;
+      tasks?: boolean; connected?: boolean; note?: string; list?: string; links?: Record<string, TaskLink>;
+      changes?: Record<string, { title?: string; done?: boolean } | null>;
+    };
     if (!m || typeof m !== 'object') return;
     if (typeof m.text === 'string') m.text = m.text.replace(/\r\n/g, '\n');
     if (m.type === 'init') {
@@ -226,12 +249,35 @@ function vscodeHost(ed: Editor, vs: VsCodeApi): Host {
         };
       }
       ed.onChange = push;
+      if (m.tasks) {
+        fileName = m.file ?? '';
+        ed.onSyncTasks = () => exchange(true);
+        ed.setSync({ connected: !!m.connected });
+        ed.onChange = () => { push(); later(); };
+        if (m.connected) exchange(false);
+      }
       ed.onPrefChange = () => vs.postMessage({ type: 'prefs', theme: ed.state.theme });
       ed.onLibraryChange = () => vs.postMessage({ type: 'library', items: ed.library });
       resolveInit?.();
     } else if (m.type === 'command' && typeof m.name === 'string') {
       // a keyboard shortcut the host app caught for us (lookup)
       ed.runCommand(m.name);
+    } else if (m.type === 'tasks-synced') {
+      // the drawing may have changed while the editor was talking to the list: then another round follows
+      const quiet = asked !== null && tasksNow() === asked;
+      asked = null;
+      if (m.links && m.changes) {
+        ed.applyTaskSync({ list: m.list, links: m.links, changes: m.changes });
+        if (quiet) agreed = tasksNow();
+        else later();
+      }
+      ed.setSync({ busy: false, note: m.note ?? '', ...(typeof m.connected === 'boolean' ? { connected: m.connected } : {}) });
+    } else if (m.type === 'tasks-poll') {
+      // the editor looks in on the list now and then, so a change made over there shows up here by itself
+      if (ed.sync.connected) exchange(false);
+    } else if (m.type === 'tasks-status') {
+      ed.setSync({ connected: !!m.connected, note: m.note ?? '' });
+      if (m.connected) exchange(false);
     } else if (m.type === 'update') {
       // the file changed outside this editor (git, another editor, a revert)
       const text = m.text ?? '';

@@ -1,13 +1,14 @@
 import {
   IconAlignCenter, IconAlignLeft, IconAlignRight, IconBooks, IconCode, IconCopy, IconLayoutAlignCenter,
   IconLayoutAlignLeft, IconLayoutAlignRight, IconLetterCase, IconPencil, IconStack2, IconStackBack, IconStackFront,
-  IconDoorEnter, IconStackPop, IconTrash,
+  IconDoorEnter, IconRefresh, IconStackPop, IconTrash, IconX,
 } from '@tabler/icons-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Euler } from 'three';
 import { BACKGROUND_COLORS, MORE_COLORS, STROKE_COLORS, parseHex } from '../editor/constants';
 import type { Editor } from '../editor/editor';
 import { qt } from '../editor/elements';
+import { taskCount } from '../editor/tasks';
 import {
   type Arrowhead, type El, type FillStyle, type FontFamily, type ImageEl, type ItemStyle, type LinearEl, type StrokeStyle,
   type TextAlign, type TextEl,
@@ -129,6 +130,68 @@ function CubeName({ ed, sceneId }: { ed: Editor; sceneId: string }) {
   );
 }
 
+/** A task's title: text until it is clicked, then a field. */
+function TaskTitle({ value, onCommit }: { value: string; onCommit: (text: string) => void }) {
+  const [text, setText] = useState(value);
+  useEffect(() => setText(value), [value]);
+  return (
+    <input
+      className="cd-task-title"
+      value={text}
+      title={value}
+      aria-label="Task"
+      spellCheck={false}
+      onChange={(e) => setText(e.target.value)}
+      onBlur={() => { const t = text.replace(/\s+/g, ' ').trim(); if (t && t !== value) onCommit(t); else setText(value); }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
+        if (e.key === 'Escape') { setText(value); requestAnimationFrame(() => (e.target as HTMLInputElement).blur()); }
+      }}
+    />
+  );
+}
+
+/** The things to do that belong to one shape. A cube also counts what is inside it. */
+function Tasks({ ed, el }: { ed: Editor; el: El }) {
+  const [text, setText] = useState('');
+  useEffect(() => setText(''), [el.id]);
+  const tasks = el.tasks ?? [];
+  const count = taskCount(ed.doc, el);
+  const inside = count.total - tasks.length;
+  const add = () => { ed.addTask(el.id, text); setText(''); };
+  return (
+    <Section title={count.total ? `Tasks  ${count.done}/${count.total}` : 'Tasks'}>
+      <div className="cd-tasks">
+        {tasks.map((t) => (
+          <div key={t.id} className={`cd-task ${t.done ? 'done' : ''}`}>
+            <input type="checkbox" checked={t.done} aria-label={t.done ? 'Done' : 'Not done'} onChange={() => ed.setTask(el.id, t.id, { done: !t.done })} />
+            <TaskTitle value={t.title} onCommit={(title) => ed.setTask(el.id, t.id, { title })} />
+            <button title="Remove this task" onMouseDown={noFocus} onClick={() => ed.removeTask(el.id, t.id)}><IconX /></button>
+          </div>
+        ))}
+        {inside > 0 && <div className="cd-task-more">{tasks.length ? 'and ' : ''}{inside} inside this cube</div>}
+        <input
+          className="cd-num cd-task-new"
+          value={text}
+          placeholder="Add a task"
+          aria-label="New task"
+          spellCheck={false}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter') add(); }}
+        />
+        {ed.onSyncTasks && (
+          <>
+            <button className="cd-task-sync" disabled={ed.sync.busy} onMouseDown={noFocus} onClick={() => ed.onSyncTasks?.()}>
+              <IconRefresh /> {ed.sync.busy ? 'Syncing' : ed.sync.connected ? 'Sync with TickTick' : 'Connect TickTick'}
+            </button>
+            {ed.sync.note && <div className="cd-task-more">{ed.sync.note}</div>}
+          </>
+        )}
+      </div>
+    </Section>
+  );
+}
+
 const sv = (children: ReactNode) => (
   <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
     {children}
@@ -199,6 +262,7 @@ export function Panel({ ed }: { ed: Editor }) {
 
   return (
     <div className="cd-island cd-panel" onWheel={(e) => e.stopPropagation()}>
+      {single && isShape(single) && <Tasks ed={ed} el={single} />}
       {!(kinds.size === 1 && kinds.has('image')) && (
         <Section title="Stroke">
           <Colors colors={STROKE_COLORS} value={val('strokeColor')} onChange={(c) => set({ strokeColor: c })} />

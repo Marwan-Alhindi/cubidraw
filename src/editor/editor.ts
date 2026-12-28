@@ -13,7 +13,7 @@ import type { Renderer } from './renderer';
 import { measureText } from './text';
 import {
   type AppState, type CameraState, type Doc, type El, type FileData, type ImageEl, type ItemStyle, type LibraryItem,
-  type SceneFile, type SceneNode, type ShapeEl, type TextEl, type ToolType, type Vec3,
+  type SceneFile, type SceneNode, type ShapeEl, type Task, type TaskLink, type TaskSync, type TextEl, type ToolType, type Vec3,
   hasPoints, isBoundText, isFlatType, isLinear, isPortal, isShape,
 } from './types';
 import { newImage, newText } from './elements';
@@ -97,6 +97,12 @@ export class Editor {
   noteRoot: string | null = null;
   /** Asks the host to open a note by name, making it first when there is none yet. */
   onOpenNote: ((name: string, title: string) => void) | null = null;
+  /** What ties this file's tasks to a list outside the app. Kept apart from the drawings, so undo never loses a link. */
+  taskSync: TaskSync = { links: {} };
+  /** Set where tasks can be mirrored to such a list (the editor extension): asks for an exchange with it now. */
+  onSyncTasks: (() => void) | null = null;
+  /** How things stand with that list, for the panel. */
+  sync: { connected: boolean; busy: boolean; note: string } = { connected: false, busy: false, note: '' };
   files: Record<string, FileData> = {};
   library: LibraryItem[] = [];
   state: AppState = initialState();
@@ -551,6 +557,7 @@ export class Editor {
     }
     else if (name === 'up') this.goUp();
     else if (name === 'down') this.goDown();
+    else if (name === 'sync-tasks') this.onSyncTasks?.();
   }
 
   // ---------- notes ----------
@@ -586,6 +593,75 @@ export class Editor {
       delete next.note;
       return next;
     }), true);
+  }
+
+  // ---------- tasks ----------
+
+  private setTasks(elId: string, change: (tasks: Task[]) => Task[]) {
+    const el = this.byId(elId);
+    if (!el) return;
+    const tasks = change(el.tasks ?? []);
+    this.setElements(this.elements.map((e) => {
+      if (e.id !== elId) return e;
+      const next = { ...e };
+      if (tasks.length) next.tasks = tasks;
+      else delete next.tasks;
+      return next;
+    }), true);
+  }
+
+  addTask(elId: string, title: string) {
+    const text = title.replace(/\s+/g, ' ').trim();
+    if (text) this.setTasks(elId, (tasks) => [...tasks, { id: randomId(), title: text, done: false }]);
+  }
+
+  setTask(elId: string, taskId: string, patch: Partial<Pick<Task, 'title' | 'done'>>) {
+    this.setTasks(elId, (tasks) => tasks.map((t) => (t.id === taskId ? { ...t, ...patch } : t)));
+  }
+
+  removeTask(elId: string, taskId: string) {
+    this.setTasks(elId, (tasks) => tasks.filter((t) => t.id !== taskId));
+  }
+
+  setSync(patch: Partial<Editor['sync']>) {
+    this.sync = { ...this.sync, ...patch };
+    this.emit();
+  }
+
+  /**
+   * Take over what an exchange with the outside list found: new titles and states for tasks (null: the task is gone
+   * over there, so it goes here too), and the links as they now stand. The task changes are one undo step; the links are not undone.
+   */
+  applyTaskSync(found: { list?: string; links: Record<string, TaskLink>; changes: Record<string, { title?: string; done?: boolean } | null> }) {
+    const scenes = { ...this.doc.scenes };
+    let touched = false;
+    for (const node of Object.values(this.doc.scenes)) {
+      let els: El[] | null = null;
+      node.elements.forEach((el, i) => {
+        if (!el.tasks?.some((t) => t.id in found.changes)) return;
+        const tasks = el.tasks.flatMap((t) => {
+          const change = found.changes[t.id];
+          return change === undefined ? [t] : change === null ? [] : [{ ...t, ...change }];
+        });
+        const next = { ...el };
+        if (tasks.length) next.tasks = tasks;
+        else delete next.tasks;
+        (els ??= node.elements.slice())[i] = next;
+      });
+      if (els) {
+        scenes[node.id] = { ...node, elements: els };
+        touched = true;
+      }
+    }
+    if (touched) {
+      this.commitQuiet();
+      this.doc = { rootId: this.doc.rootId, scenes };
+      this.idMap = null;
+      this.commitQuiet();
+    }
+    this.taskSync = found.list ? { list: found.list, links: found.links } : { links: found.links };
+    this.emit();
+    this.onChange?.();
   }
 
   // ---------- tools and selection ----------
@@ -869,6 +945,7 @@ export class Editor {
       if (camera) cameras[this.currentId] = camera;
       out.cameras = cameras;
     }
+    if (this.taskSync.list || Object.keys(this.taskSync.links).length) out.taskSync = this.taskSync;
     return out;
   }
 
@@ -890,6 +967,7 @@ export class Editor {
     this.currentId = typeof data?.currentId === 'string' && this.doc.scenes[data.currentId] ? data.currentId : this.doc.rootId;
     this.cameras = data?.cameras && typeof data.cameras === 'object' ? { ...data.cameras } : {};
     this.files = data?.files && typeof data.files === 'object' ? { ...data.files } : {};
+    this.taskSync = readTaskSync(data);
     this.idMap = null;
     this.committed = this.doc;
     this.committedAt = this.currentId;
@@ -926,6 +1004,7 @@ export class Editor {
     this.committedAt = at;
     this.idMap = null;
     this.files = data?.files && typeof data.files === 'object' ? { ...data.files } : {};
+    this.taskSync = readTaskSync(data);
     this.pruneSelection();
     this.state = {
       ...this.state,
@@ -987,6 +1066,18 @@ export class Editor {
 
 const FALLBACK = { ...DEFAULT_STYLE };
 
+/** The ties to an outside task list as a file holds them, with anything malformed left out. */
+function readTaskSync(data: Partial<SceneFile> | null): TaskSync {
+  const raw = data?.taskSync as { list?: unknown; links?: unknown } | undefined;
+  const links: Record<string, TaskLink> = {};
+  if (raw && typeof raw === 'object' && raw.links && typeof raw.links === 'object') {
+    for (const [taskId, v] of Object.entries(raw.links as Record<string, Partial<TaskLink> | null>)) {
+      if (v && typeof v.id === 'string' && v.id) links[taskId] = { id: v.id, title: String(v.title ?? ''), done: !!v.done };
+    }
+  }
+  return typeof raw?.list === 'string' && raw.list ? { list: raw.list, links } : { links };
+}
+
 /** Accept elements from a file or the clipboard, filling in anything missing. */
 export function sanitizeElements(raw: unknown[]): El[] {
   const out: El[] = [];
@@ -1016,6 +1107,14 @@ export function sanitizeElements(raw: unknown[]): El[] {
       groupIds: Array.isArray(e.groupIds) ? e.groupIds : [],
       locked: !!e.locked,
     } as unknown as El;
+    if (typeof e.note !== 'string' || !e.note) delete el.note;
+    if (e.tasks !== undefined) {
+      const tasks = (Array.isArray(e.tasks) ? (e.tasks as unknown[]) : [])
+        .filter((t): t is Record<string, unknown> => !!t && typeof t === 'object' && typeof (t as { title?: unknown }).title === 'string')
+        .map((t) => ({ id: typeof t.id === 'string' && t.id ? t.id : randomId(), title: t.title as string, done: !!t.done }));
+      if (tasks.length) el.tasks = tasks;
+      else delete el.tasks;
+    }
     if (hasPoints(el)) {
       el.points = (Array.isArray(e.points) ? e.points : []).map((p) => num3(p, [0, 0, 0]));
       if (!el.points.length) continue;

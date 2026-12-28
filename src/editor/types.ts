@@ -40,6 +40,28 @@ export interface ElBase {
   locked: boolean;
   /** The note this element opens. Set the first time its note is opened, and kept when the element is renamed or moved. */
   note?: string;
+  /** Things to do that belong to this element. */
+  tasks?: Task[];
+}
+
+export interface Task {
+  id: string;
+  title: string;
+  done: boolean;
+}
+
+/** What a task list outside the app (TickTick) held for a task the last time the two were compared. */
+export interface TaskLink {
+  /** The task's id over there. */
+  id: string;
+  title: string;
+  done: boolean;
+}
+
+/** What ties the tasks of a file to a list outside the app: the list, and a link per task, by task id. */
+export interface TaskSync {
+  list?: string;
+  links: Record<string, TaskLink>;
 }
 
 export interface ShapeEl extends ElBase {
@@ -178,6 +200,8 @@ export interface SceneFile {
   scenes?: SceneNode[];
   /** Where the camera was left in each drawing. */
   cameras?: Record<string, CameraState>;
+  /** Only written once tasks have been mirrored to a list outside the app. */
+  taskSync?: TaskSync;
 }
 
 export interface LibraryItem {

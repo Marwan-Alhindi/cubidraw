@@ -212,6 +212,7 @@ export function cloneElements(els: El[], offset?: Vector3): El[] {
   return els.map((e) => {
     const n = { ...e, id: idMap.get(e.id)!, seed: randomSeed() } as El;
     delete n.note; // a copy gets a note of its own when it is asked for one
+    if (n.tasks) n.tasks = n.tasks.map((t) => ({ ...t, id: randomId() })); // and its tasks are new tasks
     n.groupIds = e.groupIds.map((g) => {
       if (!groupMap.has(g)) groupMap.set(g, randomId());
       return groupMap.get(g)!;

@@ -92,6 +92,23 @@ button { font: inherit; color: inherit; }
 .cd-fields span { color: var(--muted); font-size: 11px; }
 .cd-num { width: 100%; height: 25px; border-radius: 6px; border: 1px solid var(--line); background: var(--island); color: var(--ink); padding: 0 5px; font: 11.5px 'JetBrains Mono', monospace; min-width: 0; }
 .cd-num:focus, .cd-color-pop input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.cd-tasks { display: flex; flex-direction: column; gap: 4px; }
+.cd-task { display: flex; align-items: center; gap: 5px; min-height: 25px; }
+.cd-task input[type=checkbox] { width: 15px; height: 15px; margin: 0; accent-color: var(--accent); flex: none; cursor: pointer; }
+.cd-task-title { flex: 1; min-width: 0; height: 25px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--ink); padding: 0 4px; font: inherit; font-size: 12.5px; text-overflow: ellipsis; }
+.cd-task-title:hover { border-color: var(--line); }
+.cd-task-title:focus { outline: 2px solid var(--accent); outline-offset: -1px; background: var(--island); }
+.cd-task.done .cd-task-title:not(:focus) { color: var(--muted); text-decoration: line-through; }
+.cd-task button { width: 20px; height: 20px; border: 0; border-radius: 5px; background: transparent; color: var(--muted); cursor: pointer; padding: 0; display: none; align-items: center; justify-content: center; flex: none; }
+.cd-task:hover button { display: inline-flex; }
+.cd-task button:hover { background: var(--soft); color: var(--ink); }
+.cd-task button svg { width: 13px; height: 13px; }
+.cd-task-new { height: 27px; font: inherit; font-size: 12.5px; padding: 0 7px; }
+.cd-task-more { color: var(--muted); font-size: 11.5px; line-height: 1.35; }
+.cd-task-sync { display: flex; align-items: center; gap: 6px; height: 27px; margin-top: 2px; padding: 0 8px; border: 0; border-radius: 7px; background: var(--soft); color: var(--ink); cursor: pointer; font-size: 12px; font-weight: 700; }
+.cd-task-sync:hover { background: var(--soft-hover); }
+.cd-task-sync:disabled { opacity: .5; cursor: default; }
+.cd-task-sync svg { width: 14px; height: 14px; }
 .cd-axis { font-weight: 700; }
 
 .cd-footer { position: absolute; left: 14px; bottom: 14px; display: flex; gap: 8px; }

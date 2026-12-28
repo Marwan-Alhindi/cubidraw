@@ -10,6 +10,7 @@ import { type Hit, lineParam, pick } from './hit';
 import { randomId } from './random';
 import type { Renderer } from './renderer';
 import { faceAt } from './shapes';
+import { taskCount } from './tasks';
 import { type Aabb, type Guide, aabbFrom, pushOut, restHeight, snapBox } from './snap';
 import {
   type El, type LinearEl, type LinearType, type ShapeEl, type ShapeType, type TextEl, type Vec3,
@@ -1511,6 +1512,32 @@ export class Interaction {
       ctx.lineWidth = 1;
       ctx.stroke();
     }
+
+    // how far along its tasks are, at the other top corner (a cube counts everything inside it)
+    ctx.font = "700 11px Nunito, 'Segoe UI', system-ui, sans-serif";
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (const el of this.ed.elements) {
+      if (!isShape(el)) continue;
+      const n = taskCount(this.ed.doc, el);
+      if (!n.total) continue;
+      const p = this.r.project(new Vector3(-el.size[0] / 2, el.size[1] / 2, -el.size[2] / 2).applyQuaternion(qt(el.rot)).add(new Vector3(el.pos[0], el.pos[1], el.pos[2])));
+      if (!p.visible) continue;
+      const text = `${n.done}/${n.total}`, all = n.done === n.total;
+      const w = Math.ceil(ctx.measureText(text).width) + 12, h = 17;
+      const x = Math.round(p.x) - w - 3, y = Math.round(p.y) - h - 3;
+      ctx.beginPath();
+      ctx.roundRect(x + 0.5, y + 0.5, w, h, 8.5);
+      ctx.fillStyle = all ? '#2f9e44' : paper;
+      ctx.fill();
+      ctx.strokeStyle = all ? '#2f9e44' : accent;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.fillStyle = all ? '#ffffff' : accent;
+      ctx.fillText(text, x + 0.5 + w / 2, y + 1 + h / 2);
+    }
+    ctx.textAlign = 'start';
+    ctx.textBaseline = 'alphabetic';
 
     if (st.bindTargetId) {
       const el = this.ed.byId(st.bindTargetId);
