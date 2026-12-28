@@ -1,0 +1,50 @@
+README.md
+  s_983a754ef9a9cc::t_a7112653411524 79
+  s_983a754ef9a9cc::t_0b8bf89b885537 80
+  s_8bbd82cf3d62cb::t_208bc0060488d0 26
+  s_983a754ef9a9cc::t_133d3776981972 68-78,81-82,125,128
+extension/package.json
+  s_983a754ef9a9cc::t_a6f28c4d90068b 55-69,111-113
+  s_983a754ef9a9cc::t_0b8bf89b885537 5
+  s_8bbd82cf3d62cb::t_208bc0060488d0 133-137
+  s_8bbd82cf3d62cb::t_07d6e47127eb5f 114
+extension/src/extension.ts
+  s_983a754ef9a9cc::t_0b8bf89b885537 18-19,111,148-151
+  s_8bbd82cf3d62cb::t_208bc0060488d0 2,5,170-201,203-208
+  s_983a754ef9a9cc::t_a7112653411524 243-247,249-252,263-264
+  s_983a754ef9a9cc::t_a6f28c4d90068b 7,14-17,32-36,87-110,112-147,152-168,238-240,265,269,278-279,282-286
+  s_8bbd82cf3d62cb::t_717c658b2ba43a 169
+extension/src/ticktick.ts
+  s_983a754ef9a9cc::t_a7112653411524 110-113,182-195,222
+  s_983a754ef9a9cc::t_0b8bf89b885537 26-27,31-32,89-100,139-140,146-163,165,198,224-225,227-228,233-234
+  s_983a754ef9a9cc::t_733147d9785059 1-25,28-30,33-88,101-109,114-138,141-145,164,166-181,196-197,199-221,223,226,229-232,235-263
+extension/src/files.ts
+  s_8bbd82cf3d62cb::t_6f6a661b943643 1-27
+extension/README.md
+  s_8bbd82cf3d62cb::t_208bc0060488d0 6
+  s_983a754ef9a9cc::t_133d3776981972 10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a0914498eff4b0c14839a4e17f974b382b846305",
+  "prompts": {},
+  "sessions": {
+    "s_8bbd82cf3d62cb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f002b639-1ac4-414b-8132-7816dc3c5e3a",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Marwan-Alhindi <mfhmarwin@gmail.com>"
+    },
+    "s_983a754ef9a9cc": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "43eeec33-589e-43be-8796-d17b6660d94d",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Marwan-Alhindi <mfhmarwin@gmail.com>"
+    }
+  }
+}
