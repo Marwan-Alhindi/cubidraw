@@ -2,7 +2,7 @@
   "name": "cubidraw",
   "displayName": "Cubidraw",
   "description": "A hand-drawn style 3D whiteboard. Sketch boxes, spheres, arrows and text in 3D, right inside the editor.",
-  "version": "0.3.0",
+  "version": "0.4.2",
   "publisher": "cubidraw",
   "private": true,
   "engines": {
@@ -52,6 +52,21 @@
         "command": "cubidraw.noop",
         "category": "Cubidraw",
         "title": "Prevent Default"
+      },
+      {
+        "command": "cubidraw.ticktick.connect",
+        "category": "Cubidraw",
+        "title": "Connect TickTick (sync the tasks of drawings)"
+      },
+      {
+        "command": "cubidraw.ticktick.sync",
+        "category": "Cubidraw",
+        "title": "Sync Tasks with TickTick"
+      },
+      {
+        "command": "cubidraw.ticktick.disconnect",
+        "category": "Cubidraw",
+        "title": "Disconnect TickTick"
       }
     ],
     "keybindings": [
@@ -93,6 +108,10 @@
         {
           "command": "cubidraw.lookup",
           "when": "activeCustomEditorId == 'cubidraw.editor'"
+        },
+        {
+          "command": "cubidraw.ticktick.sync",
+          "when": "activeCustomEditorId == 'cubidraw.editor'"
         }
       ]
     },
@@ -111,6 +130,11 @@
           "type": "string",
           "default": "",
           "markdownDescription": "Folder that the notes of a drawing are kept in (Cmd/Ctrl + click a shape to open its note). Leave empty to use the Dendron vault of the workspace: the folder its `dendron.yml` names."
+        },
+        "cubidraw.newFileFolder": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Folder that **Cubidraw: New File** saves new drawings in. With a folder set, the command asks for a name and makes the file there right away. `~` is your home folder; a relative path counts from the first open folder. Leave empty to start an untitled drawing instead."
         }
       }
     }

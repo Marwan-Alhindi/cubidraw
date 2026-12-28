@@ -23,7 +23,7 @@ npm run ext:package                      # builds cubidraw.vsix
 cursor --install-extension cubidraw.vsix # or: code --install-extension cubidraw.vsix
 ```
 
-Then run **Cubidraw: New File (3D drawing)** from the command palette, or open any `.cubidraw` file. Drawings are plain JSON text documents, so saving, dirty markers, hot exit and git diffs all work as usual. Undo and redo inside a drawing use the editor's own history.
+Then run **Cubidraw: New File (3D drawing)** from the command palette, or open any `.cubidraw` file. To keep all new drawings in one place, set `cubidraw.newFileFolder` to a folder: the command then asks for a name and saves the drawing there. Drawings are plain JSON text documents, so saving, dirty markers, hot exit and git diffs all work as usual. Undo and redo inside a drawing use the editor's own history.
 
 ## Put it on the web
 
@@ -64,6 +64,21 @@ In Cursor or VS Code, a shape can have a note: a markdown file named after where
 - Notes go into the Dendron vault of the workspace: the folder that the `dendron.yml` around the drawing, or in one of the open folders, names. To keep them somewhere else, set `cubidraw.notesFolder`.
 
 The web app cannot open files in an editor, so there Cmd/Ctrl + click is an ordinary click.
+
+## Tasks on the things you draw
+
+Any shape can carry tasks. Select it and the panel shows its list: type to add, tick to finish, click a title to rename, hover for the cross that removes it.
+
+- A shape with tasks wears a small count (2/5, green when all are done). A cube counts its own tasks and everything inside it, so the top drawing shows how far each part has come.
+- Tasks are part of the drawing: they are saved in the file and work everywhere, the web app included. A copy of a shape gets tasks of its own.
+
+In Cursor or VS Code the tasks can be kept in step with [TickTick](https://ticktick.com):
+
+- Run **Cubidraw: Connect TickTick** (or press "Connect TickTick" in the panel) and paste an API token. You make one in the TickTick web app: your avatar, Settings, Account, API Token. It is kept in the editor's secret storage.
+- Each file gets one TickTick list named after it, and the list is flat: one TickTick task per task, with where it sits in the drawing (`hr-agents > gateway > SSO login`) as its description. Shapes and cubes never make anything in TickTick by themselves, so a deep drawing does not fill it.
+- It goes both ways. Finish, reopen, rename or remove a task on either side and the other follows. The drawing looks in on TickTick when it opens, every half minute while it is in view, the moment the editor window gets the focus back, a few seconds after its tasks change, and when you press "Sync with TickTick". If a title changed on both sides, the drawing's wins.
+- Deleting a task in TickTick removes it from the drawing, and deleting the whole list removes all of its tasks from the drawing (undo brings them back, and the next sync puts them in TickTick again). Moving a task to another list counts as deleting it.
+- Tasks made straight in TickTick have no shape to sit on, so they stay in TickTick. TickTick's API cannot reopen a finished task, so unticking one in the drawing makes a fresh task there.
 
 ## How it maps to a 2D whiteboard
 
@@ -107,9 +122,10 @@ The script checks each step (shape drawn, arrow attached, label created) and sto
 - `src/editor/editor.ts`: the store (elements, undo/redo, actions).
 - `src/editor/doc.ts`: the tree of drawings in a file (paths, parents, copying and cleaning up nested drawings).
 - `src/editor/notes.ts`: the note name a shape gets from where it sits in the file.
+- `src/editor/tasks.ts`: tasks on shapes, and the counts a cube shows for what is inside it.
 - `src/host.ts`: loading and saving for each host (web page, editor extension, sandboxed page).
 - `src/ui/`: React toolbar, panels, menus and dialogs (`Nav.tsx` has the breadcrumb, tree and lookup).
-- `extension/`: the VS Code / Cursor custom editor that wraps the web bundle (`notes.ts` finds the Dendron vault and writes new notes).
+- `extension/`: the VS Code / Cursor custom editor that wraps the web bundle (`notes.ts` finds the Dendron vault and writes new notes; `ticktick.ts` keeps tasks and a TickTick list in step).
 
 ## Not built yet
 
